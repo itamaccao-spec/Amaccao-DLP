@@ -51,6 +51,13 @@ export interface Policy {
   createdAt: string;
 }
 
+// DLP: báo cáo theo tháng.
+export interface MonthlyReport {
+  month: string;
+  total: number;
+  byChannel: { channel: string; action: string; total: number }[];
+}
+
 // DLP: một dòng nhật ký kiểm toán thao tác quản trị.
 export interface AuditLog {
   id: number;

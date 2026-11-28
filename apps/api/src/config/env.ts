@@ -21,6 +21,9 @@ const envSchema = z.object({
   ADMIN_USER: z.string().default('admin'),
   ADMIN_PASSWORD: z.string().default('admin123'),
   LDAP_URL: z.string().optional(),
+  // Hạn lưu dữ liệu (pháp chế duyệt). Ảnh màn hình 90 ngày, sự kiện 12 tháng.
+  SCREENSHOT_RETENTION_DAYS: z.coerce.number().default(90),
+  EVENT_RETENTION_DAYS: z.coerce.number().default(365),
 });
 
 export const env = envSchema.parse(process.env);

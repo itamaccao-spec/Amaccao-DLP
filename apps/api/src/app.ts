@@ -17,6 +17,8 @@ import {
 } from './modules/events/event.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { auditRouter } from './modules/audit/audit.routes.js';
+import { reportRouter } from './modules/reports/report.routes.js';
+import { maintenanceRouter } from './modules/maintenance/maintenance.routes.js';
 import { requireAdmin } from './middlewares/require-admin.js';
 
 export function createApp() {
@@ -42,6 +44,8 @@ export function createApp() {
   app.use('/api/v1/events', requireAdmin, eventRouter);
   app.use('/api/v1/screenshots', requireAdmin, screenshotRouter);
   app.use('/api/v1/audit', requireAdmin, auditRouter);
+  app.use('/api/v1/reports', requireAdmin, reportRouter);
+  app.use('/api/v1/maintenance', requireAdmin, maintenanceRouter);
 
   app.use(notFound);
   app.use(errorHandler);

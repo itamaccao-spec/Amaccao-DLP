@@ -5,6 +5,7 @@ import type {
   Employee,
   Device,
   DlpEvent,
+  MonthlyReport,
   Policy,
   PolicyMode,
 } from '@amaccao/shared';
@@ -59,6 +60,15 @@ export const api = {
   },
   audit: {
     list: () => request<AuditLog[]>('/audit'),
+  },
+  reports: {
+    monthly: (month: string) => request<MonthlyReport>(`/reports/monthly?month=${month}`),
+  },
+  maintenance: {
+    cleanup: () =>
+      request<{ deletedScreenshots: number; deletedEvents: number }>('/maintenance/cleanup', {
+        method: 'POST',
+      }),
   },
   session: {
     login: (username: string, password: string) =>
