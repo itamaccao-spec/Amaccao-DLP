@@ -3,8 +3,10 @@ import { EmployeesPage } from './features/employees/EmployeesPage';
 import { DevicesPage } from './features/devices/DevicesPage';
 import { EventsPage } from './features/events/EventsPage';
 import { PolicyPage } from './features/policy/PolicyPage';
+import { AuditPage } from './features/audit/AuditPage';
+import { LoginBar } from './features/auth/LoginBar';
 
-type Tab = 'devices' | 'events' | 'policy' | 'employees';
+type Tab = 'devices' | 'events' | 'policy' | 'audit' | 'employees';
 
 export function App() {
   const [tab, setTab] = useState<Tab>('devices');
@@ -46,6 +48,16 @@ export function App() {
           </a>
           <a
             href="#"
+            className={tab === 'audit' ? 'active' : ''}
+            onClick={(e) => {
+              e.preventDefault();
+              setTab('audit');
+            }}
+          >
+            Kiểm toán
+          </a>
+          <a
+            href="#"
             className={tab === 'employees' ? 'active' : ''}
             onClick={(e) => {
               e.preventDefault();
@@ -55,11 +67,13 @@ export function App() {
             Nhân viên
           </a>
         </nav>
+        <LoginBar />
       </header>
       <main className="content">
         {tab === 'devices' && <DevicesPage />}
         {tab === 'events' && <EventsPage />}
         {tab === 'policy' && <PolicyPage />}
+        {tab === 'audit' && <AuditPage />}
         {tab === 'employees' && <EmployeesPage />}
       </main>
     </div>

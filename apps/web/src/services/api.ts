@@ -1,5 +1,6 @@
 import type {
   ApiResponse,
+  AuditLog,
   CreateEmployeeInput,
   Employee,
   Device,
@@ -10,10 +11,21 @@ import type {
 
 // Nơi DUY NHẤT frontend gọi backend.
 const BASE = '/api/v1';
+const TOKEN_KEY = 'dlp_token';
+
+export const auth = {
+  token: () => localStorage.getItem(TOKEN_KEY),
+  set: (t: string) => localStorage.setItem(TOKEN_KEY, t),
+  clear: () => localStorage.removeItem(TOKEN_KEY),
+};
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = auth.token();
   const res = await fetch(BASE + path, {
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     ...init,
   });
   const body = (await res.json()) as ApiResponse<T>;
@@ -43,6 +55,16 @@ export const api = {
       request<{ mode: PolicyMode }>('/settings/mode', {
         method: 'PUT',
         body: JSON.stringify({ mode }),
+      }),
+  },
+  audit: {
+    list: () => request<AuditLog[]>('/audit'),
+  },
+  session: {
+    login: (username: string, password: string) =>
+      request<{ token: string; user: { username: string } }>('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ username, password }),
       }),
   },
 };

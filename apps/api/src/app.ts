@@ -15,6 +15,9 @@ import {
   eventRouter,
   screenshotRouter,
 } from './modules/events/event.routes.js';
+import { authRouter } from './modules/auth/auth.routes.js';
+import { auditRouter } from './modules/audit/audit.routes.js';
+import { requireAdmin } from './middlewares/require-admin.js';
 
 export function createApp() {
   const app = express();
@@ -22,17 +25,23 @@ export function createApp() {
   // Giới hạn 10mb để chứa lô sự kiện kèm ảnh màn hình vi phạm (base64).
   app.use(express.json({ limit: '10mb' }));
 
-  // Đăng ký route của các module ở đây
+  // Công khai: health, đăng nhập quản trị
   app.use('/api/v1/health', healthRouter);
-  app.use('/api/v1/employees', employeeRouter);
+  app.use('/api/v1/auth', authRouter);
+
+  // Agent dùng xác thực riêng (Bearer <deviceId>.<key>)
   app.use('/api/v1/agent', agentRouter);
   app.use('/api/v1/agent', agentPolicyRouter);
   app.use('/api/v1/agent', agentEventRouter);
-  app.use('/api/v1/devices', deviceRouter);
-  app.use('/api/v1/policies', policyRouter);
-  app.use('/api/v1/settings', settingsRouter);
-  app.use('/api/v1/events', eventRouter);
-  app.use('/api/v1/screenshots', screenshotRouter);
+
+  // API quản trị: bắt buộc đăng nhập khi REQUIRE_ADMIN=true
+  app.use('/api/v1/employees', requireAdmin, employeeRouter);
+  app.use('/api/v1/devices', requireAdmin, deviceRouter);
+  app.use('/api/v1/policies', requireAdmin, policyRouter);
+  app.use('/api/v1/settings', requireAdmin, settingsRouter);
+  app.use('/api/v1/events', requireAdmin, eventRouter);
+  app.use('/api/v1/screenshots', requireAdmin, screenshotRouter);
+  app.use('/api/v1/audit', requireAdmin, auditRouter);
 
   app.use(notFound);
   app.use(errorHandler);

@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import { resolve } from 'node:path';
 import { ok, created } from '../../utils/response.js';
 import { AppError } from '../../utils/app-error.js';
+import { auditService } from '../audit/audit.service.js';
 import { eventService } from './event.service.js';
 import { ingestSchema } from './event.schema.js';
 
@@ -23,6 +24,7 @@ export const eventController = {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) throw new AppError(400, 'id ảnh không hợp lệ');
     const filePath = await eventService.getScreenshotPath(id);
+    await auditService.record(res.locals.admin, 'screenshot.view', `screenshot#${id}`);
     res.sendFile(resolve(filePath));
   },
 };

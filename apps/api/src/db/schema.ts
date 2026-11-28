@@ -56,6 +56,16 @@ export const events = pgTable('events', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
+// DLP: nhật ký kiểm toán cho thao tác quản trị nhạy cảm (sửa chính sách, xem ảnh, gạt công tắc...).
+export const auditLogs = pgTable('audit_logs', {
+  id: serial('id').primaryKey(),
+  actor: varchar('actor', { length: 150 }).notNull(),
+  action: varchar('action', { length: 60 }).notNull(),
+  target: varchar('target', { length: 150 }),
+  detail: jsonb('detail').$type<Record<string, unknown>>(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
 // DLP: ảnh màn hình bằng chứng. File nằm trên ổ đĩa server, DB chỉ giữ đường dẫn.
 export const screenshots = pgTable('screenshots', {
   id: serial('id').primaryKey(),

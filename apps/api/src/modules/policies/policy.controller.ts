@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import { ok, created } from '../../utils/response.js';
+import { auditService } from '../audit/audit.service.js';
 import { policyService } from './policy.service.js';
 import { createPolicySchema, setModeSchema } from './policy.schema.js';
 
@@ -16,7 +17,9 @@ export const policyController = {
 
   async create(req: Request, res: Response) {
     const data = createPolicySchema.parse(req.body);
-    created(res, await policyService.create(data));
+    const policy = await policyService.create(data);
+    await auditService.record(res.locals.admin, 'policy.create', `policy#${policy?.id}`);
+    created(res, policy);
   },
 
   async getMode(_req: Request, res: Response) {
@@ -25,6 +28,8 @@ export const policyController = {
 
   async setMode(req: Request, res: Response) {
     const data = setModeSchema.parse(req.body);
-    ok(res, await policyService.setMode(data));
+    const result = await policyService.setMode(data);
+    await auditService.record(res.locals.admin, 'settings.mode', null, { mode: data.mode });
+    ok(res, result);
   },
 };

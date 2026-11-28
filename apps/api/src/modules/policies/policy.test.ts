@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
 
+process.env.REQUIRE_ADMIN = 'false'; // dev bypass để test không cần token admin
+
 vi.mock('./policy.repository.js', () => ({
   policyRepository: {
     listAll: vi.fn(),

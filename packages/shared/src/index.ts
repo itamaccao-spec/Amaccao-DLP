@@ -51,6 +51,16 @@ export interface Policy {
   createdAt: string;
 }
 
+// DLP: một dòng nhật ký kiểm toán thao tác quản trị.
+export interface AuditLog {
+  id: number;
+  actor: string;
+  action: string;
+  target: string | null;
+  detail: Record<string, unknown> | null;
+  createdAt: string;
+}
+
 // DLP: kênh và loại hành động của một sự kiện.
 export type EventChannel = 'usb' | 'app' | 'print' | 'web' | 'email' | 'software' | 'av';
 export type EventAction = 'blocked' | 'logged';

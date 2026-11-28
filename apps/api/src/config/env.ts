@@ -11,6 +11,16 @@ const envSchema = z.object({
   AGENT_ENROLL_SECRET: z.string().default('dev-enroll-secret'),
   // Thư mục lưu ảnh màn hình vi phạm trên server. Production nên để ổ riêng, mã hoá.
   SCREENSHOT_DIR: z.string().default('./data/screenshots'),
+  // Xác thực quản trị. Bật REQUIRE_ADMIN ở production để bắt đăng nhập cho mọi API quản trị.
+  AUTH_SECRET: z.string().default('dev-auth-secret-change-me'),
+  REQUIRE_ADMIN: z
+    .string()
+    .default('false')
+    .transform((v) => v === 'true'),
+  // shortcut: xác thực dev theo tài khoản env; production nối LDAP/AD qua LDAP_URL (bước triển khai).
+  ADMIN_USER: z.string().default('admin'),
+  ADMIN_PASSWORD: z.string().default('admin123'),
+  LDAP_URL: z.string().optional(),
 });
 
 export const env = envSchema.parse(process.env);

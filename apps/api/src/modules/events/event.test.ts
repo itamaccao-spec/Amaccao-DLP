@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
 
+process.env.REQUIRE_ADMIN = 'false'; // dev bypass để test không cần token admin
+
 // requireAgent gọi deviceService.verifyAgent -> mock cho qua.
 vi.mock('../devices/device.service.js', () => ({
   deviceService: { verifyAgent: vi.fn().mockResolvedValue({ id: 1, status: 'active' }) },
