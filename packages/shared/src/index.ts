@@ -49,6 +49,24 @@ export interface Policy {
   createdAt: string;
 }
 
+// DLP: kênh và loại hành động của một sự kiện.
+export type EventChannel = 'usb' | 'app' | 'print' | 'web' | 'email' | 'software' | 'av';
+export type EventAction = 'blocked' | 'logged';
+
+// DLP: một sự kiện vi phạm/ghi nhận (bản web quản trị thấy).
+export interface DlpEvent {
+  id: number;
+  deviceId: number;
+  username: string | null;
+  occurredAt: string;
+  channel: string;
+  action: string;
+  rule: string | null;
+  detail: Record<string, unknown> | null;
+  screenshotId: number | null;
+  createdAt: string;
+}
+
 // DLP: máy nhân viên đã cài agent (bản web quản trị thấy, không có keyHash).
 export interface Device {
   id: number;

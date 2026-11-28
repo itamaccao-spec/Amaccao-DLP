@@ -1,4 +1,4 @@
-import { pgTable, serial, varchar, timestamp, jsonb } from 'drizzle-orm/pg-core';
+import { pgTable, serial, varchar, timestamp, jsonb, integer } from 'drizzle-orm/pg-core';
 import type { PolicyContent } from '@amaccao/shared';
 
 // Khai báo bảng. Sửa xong chạy: npm run db:generate --workspace=apps/api
@@ -40,4 +40,28 @@ export const settings = pgTable('settings', {
   value: varchar('value', { length: 200 }).notNull(),
   updatedBy: varchar('updated_by', { length: 150 }),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+// DLP: sự kiện vi phạm/ghi nhận do agent gửi lên.
+export const events = pgTable('events', {
+  id: serial('id').primaryKey(),
+  deviceId: integer('device_id').notNull(),
+  username: varchar('username', { length: 150 }),
+  occurredAt: timestamp('occurred_at').notNull(),
+  channel: varchar('channel', { length: 20 }).notNull(), // usb|app|print|web|email|software|av
+  action: varchar('action', { length: 10 }).notNull(), // blocked|logged
+  rule: varchar('rule', { length: 150 }),
+  detail: jsonb('detail').$type<Record<string, unknown>>(),
+  screenshotId: integer('screenshot_id'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+// DLP: ảnh màn hình bằng chứng. File nằm trên ổ đĩa server, DB chỉ giữ đường dẫn.
+export const screenshots = pgTable('screenshots', {
+  id: serial('id').primaryKey(),
+  eventId: integer('event_id'),
+  filePath: varchar('file_path', { length: 300 }).notNull(),
+  size: integer('size').notNull(),
+  takenAt: timestamp('taken_at').notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
 });

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { EmployeesPage } from './features/employees/EmployeesPage';
 import { DevicesPage } from './features/devices/DevicesPage';
+import { EventsPage } from './features/events/EventsPage';
 import { PolicyPage } from './features/policy/PolicyPage';
 
-type Tab = 'devices' | 'policy' | 'employees';
+type Tab = 'devices' | 'events' | 'policy' | 'employees';
 
 export function App() {
   const [tab, setTab] = useState<Tab>('devices');
@@ -22,6 +23,16 @@ export function App() {
             }}
           >
             Máy tính
+          </a>
+          <a
+            href="#"
+            className={tab === 'events' ? 'active' : ''}
+            onClick={(e) => {
+              e.preventDefault();
+              setTab('events');
+            }}
+          >
+            Sự kiện
           </a>
           <a
             href="#"
@@ -47,6 +58,7 @@ export function App() {
       </header>
       <main className="content">
         {tab === 'devices' && <DevicesPage />}
+        {tab === 'events' && <EventsPage />}
         {tab === 'policy' && <PolicyPage />}
         {tab === 'employees' && <EmployeesPage />}
       </main>

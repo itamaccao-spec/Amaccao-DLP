@@ -3,6 +3,7 @@ import type {
   CreateEmployeeInput,
   Employee,
   Device,
+  DlpEvent,
   Policy,
   PolicyMode,
 } from '@amaccao/shared';
@@ -29,6 +30,11 @@ export const api = {
   },
   devices: {
     list: () => request<Device[]>('/devices'),
+  },
+  events: {
+    list: () => request<DlpEvent[]>('/events'),
+    // Ảnh tải trực tiếp (không qua helper JSON); server trả file.
+    screenshotUrl: (id: number) => `${BASE}/screenshots/${id}`,
   },
   policies: {
     list: () => request<Policy[]>('/policies'),
