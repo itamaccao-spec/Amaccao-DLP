@@ -9,6 +9,7 @@ import type {
   MonthlyReport,
   Policy,
   PolicyMode,
+  Trend,
 } from '@amaccao/shared';
 
 // Nơi DUY NHẤT frontend gọi backend.
@@ -68,6 +69,7 @@ export const api = {
   },
   reports: {
     monthly: (month: string) => request<MonthlyReport>(`/reports/monthly?month=${month}`),
+    trend: (days = 14) => request<Trend>(`/reports/trend?days=${days}`),
   },
   maintenance: {
     cleanup: () =>

@@ -80,6 +80,12 @@ export interface MonthlyReport {
   byChannel: { channel: string; action: string; total: number }[];
 }
 
+// DLP: xu hướng sự kiện theo ngày.
+export interface Trend {
+  days: number;
+  points: { day: string; total: number }[];
+}
+
 // DLP: một dòng nhật ký kiểm toán thao tác quản trị.
 export interface AuditLog {
   id: number;

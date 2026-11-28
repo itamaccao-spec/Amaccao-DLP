@@ -1,8 +1,34 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { MonthlyReport } from '@amaccao/shared';
+import type { MonthlyReport, Trend } from '@amaccao/shared';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { api } from '../../services/api';
+
+function TrendChart() {
+  const [trend, setTrend] = useState<Trend | null>(null);
+  useEffect(() => {
+    api.reports.trend(14).then(setTrend).catch(() => setTrend(null));
+  }, []);
+  if (!trend || trend.points.length === 0) return <p>Chưa có dữ liệu 14 ngày qua.</p>;
+  const max = Math.max(1, ...trend.points.map((p) => p.total));
+  return (
+    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 160 }}>
+      {trend.points.map((p) => (
+        <div key={p.day} style={{ flex: 1, textAlign: 'center' }} title={`${p.day}: ${p.total}`}>
+          <div style={{ fontSize: 11 }}>{p.total}</div>
+          <div
+            style={{
+              height: `${(p.total / max) * 120}px`,
+              background: '#2d7ef7',
+              borderRadius: 3,
+            }}
+          />
+          <div style={{ fontSize: 10, color: '#888' }}>{p.day.slice(5)}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 const CHANNEL_LABEL: Record<string, string> = {
   usb: 'USB',
@@ -86,6 +112,10 @@ export function ReportsPage() {
             )}
           </>
         )}
+      </Card>
+
+      <Card title="Xu hướng 14 ngày (số sự kiện/ngày)">
+        <TrendChart />
       </Card>
 
       <Card title="Dọn dữ liệu quá hạn">
