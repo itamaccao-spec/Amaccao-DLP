@@ -21,6 +21,7 @@ public sealed class Worker : BackgroundService
     private EventReporter? _reporter;
     private UsbGuard? _usb;
     private AppGuard? _app;
+    private PrintGuard? _print;
 
     public Worker(ILogger<Worker> log, DlpApiClient api, IOptions<AgentOptions> opt)
     {
@@ -41,6 +42,7 @@ public sealed class Worker : BackgroundService
         UsbRules.SelfCheck();
         AppRules.SelfCheck();
         AvRules.SelfCheck();
+        PrintRules.SelfCheck();
 #endif
         await RefreshPolicyAsync(ct);
         StartEnforcement(ct);
@@ -62,6 +64,8 @@ public sealed class Worker : BackgroundService
         _usb.Start();
         _app = new AppGuard(_enf, _reporter, _log);
         _app.Start();
+        _print = new PrintGuard(_enf, _reporter, _log);
+        _print.Start();
         _ = new AvMonitor(_reporter, _log).RunAsync(ct);
     }
 
@@ -164,6 +168,7 @@ public sealed class Worker : BackgroundService
     {
         _usb?.Dispose();
         _app?.Dispose();
+        _print?.Dispose();
         base.Dispose();
     }
 }
