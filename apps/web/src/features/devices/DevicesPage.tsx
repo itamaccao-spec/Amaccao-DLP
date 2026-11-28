@@ -3,6 +3,7 @@ import type { Device } from '@amaccao/shared';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { LiveView } from './LiveView';
+import { RemoteControl } from './RemoteControl';
 import { api } from '../../services/api';
 import { useDevices, isOnline } from './useDevices';
 
@@ -26,6 +27,7 @@ function groupByDepartment(items: Device[]): [string, Device[]][] {
 export function DevicesPage() {
   const { items, loading, error, reload } = useDevices();
   const [live, setLive] = useState<{ id: number; hostname: string } | null>(null);
+  const [control, setControl] = useState<{ id: number; hostname: string } | null>(null);
   const onlineCount = items.filter((d) => isOnline(d.lastSeenAt)).length;
 
   const assign = async (d: Device) => {
@@ -40,6 +42,9 @@ export function DevicesPage() {
   return (
     <>
       {live && <LiveView deviceId={live.id} hostname={live.hostname} onClose={() => setLive(null)} />}
+      {control && (
+        <RemoteControl deviceId={control.id} hostname={control.hostname} onClose={() => setControl(null)} />
+      )}
       <Card title={`Máy tính (${onlineCount}/${items.length} online)`}>
         <div className="form-row">
           <Button variant="ghost" onClick={reload} disabled={loading}>
@@ -86,6 +91,9 @@ export function DevicesPage() {
                         </Button>
                         <Button variant="ghost" onClick={() => setLive({ id: d.id, hostname: d.hostname })}>
                           Xem màn hình
+                        </Button>
+                        <Button variant="ghost" onClick={() => setControl({ id: d.id, hostname: d.hostname })}>
+                          Điều khiển
                         </Button>
                       </td>
                     </tr>

@@ -12,7 +12,21 @@ public static class SessionLauncher
     private const uint CREATE_UNICODE_ENVIRONMENT = 0x00000400;
     private const uint CREATE_NO_WINDOW = 0x08000000;
 
-    public static void Launch(string exePath, ILogger log)
+    // Phóng một exe cố định vào phiên user.
+    public static void Launch(string exePath, ILogger log) => LaunchInternal(exePath, null, log);
+
+    // Chạy một dòng lệnh bất kỳ trong phiên user (cho lệnh "run", "lock"...).
+    // shortcut: truyền cmdLine dạng string cho CreateProcessW (hàm có thể ghi vào bộ đệm) — chấp nhận được.
+    public static void LaunchCommand(string commandLine, ILogger log) => LaunchInternal(null, commandLine, log);
+
+    // Logoff user đang đăng nhập ở console session.
+    public static void LogoffActive()
+    {
+        var session = WTSGetActiveConsoleSessionId();
+        if (session != NO_SESSION) WTSLogoffSession(IntPtr.Zero, (int)session, false);
+    }
+
+    private static void LaunchInternal(string? exePath, string? commandLine, ILogger log)
     {
         try
         {
@@ -40,9 +54,9 @@ public static class SessionLauncher
                     si.lpDesktop = @"winsta0\default";
 
                     var ok = CreateProcessAsUser(
-                        primary, exePath, null, IntPtr.Zero, IntPtr.Zero, false,
+                        primary, exePath, commandLine, IntPtr.Zero, IntPtr.Zero, false,
                         CREATE_UNICODE_ENVIRONMENT | CREATE_NO_WINDOW, env,
-                        Path.GetDirectoryName(exePath), ref si, out var pi);
+                        exePath != null ? Path.GetDirectoryName(exePath) : null, ref si, out var pi);
 
                     if (ok)
                     {
@@ -77,6 +91,9 @@ public static class SessionLauncher
 
     [DllImport("wtsapi32.dll", SetLastError = true)]
     private static extern bool WTSQueryUserToken(uint sessionId, out IntPtr token);
+
+    [DllImport("wtsapi32.dll", SetLastError = true)]
+    private static extern bool WTSLogoffSession(IntPtr hServer, int sessionId, bool wait);
 
     [DllImport("advapi32.dll", SetLastError = true)]
     private static extern bool DuplicateTokenEx(IntPtr existing, uint access, IntPtr attrs,

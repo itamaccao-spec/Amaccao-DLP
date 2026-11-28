@@ -90,6 +90,38 @@ public sealed class Worker : BackgroundService
         _encryption.Start();
         _ = new WebHistoryCollector(_enf, _activity, _log).RunAsync(ct);
         _ = SuperviseHelperAsync(ct);
+        _ = PollCommandsAsync(ct);
+    }
+
+    // Lấy lệnh điều khiển từ xa, thực thi rồi báo kết quả. Poll mỗi 5 giây.
+    private async Task PollCommandsAsync(CancellationToken ct)
+    {
+        var exec = new CommandExecutor(_log);
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+        do
+        {
+            try
+            {
+                var res = await _api.GetCommandsAsync(_state.DeviceId!.Value, _state.DeviceKey!, ct);
+                foreach (var cmd in res.Commands ?? Array.Empty<RemoteCommand>())
+                {
+                    var (status, result) = exec.Execute(cmd);
+                    try
+                    {
+                        await _api.PostCommandResultAsync(
+                            _state.DeviceId!.Value, _state.DeviceKey!, cmd.Id, status, result, ct);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        _log.LogWarning("Gửi kết quả lệnh lỗi: {Msg}", ex.Message);
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _log.LogWarning("Poll lệnh lỗi: {Msg}", ex.Message);
+            }
+        } while (await WaitQuietlyAsync(timer, ct));
     }
 
     // Đảm bảo helper (DlpUserHelper) luôn chạy trong phiên user; phóng lại nếu chưa có.

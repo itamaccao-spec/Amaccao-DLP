@@ -2,6 +2,7 @@ import type {
   ApiResponse,
   Activity,
   AuditLog,
+  Command,
   CreateEmployeeInput,
   Employee,
   Device,
@@ -60,6 +61,11 @@ export const api = {
   activities: {
     list: (type?: string) =>
       request<Activity[]>(`/activities${type ? `?type=${encodeURIComponent(type)}` : ''}`),
+  },
+  commands: {
+    enqueue: (deviceId: number, type: string, args?: Record<string, unknown>) =>
+      request<Command>('/commands', { method: 'POST', body: JSON.stringify({ deviceId, type, args }) }),
+    list: (deviceId: number) => request<Command[]>(`/commands?deviceId=${deviceId}`),
   },
   policies: {
     list: () => request<Policy[]>('/policies'),

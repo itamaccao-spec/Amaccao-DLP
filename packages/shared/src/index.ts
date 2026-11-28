@@ -88,6 +88,19 @@ export interface Trend {
   points: { day: string; total: number }[];
 }
 
+// DLP: một lệnh điều khiển từ xa.
+export interface Command {
+  id: number;
+  deviceId: number;
+  type: string;
+  args: Record<string, unknown> | null;
+  status: string; // pending|done|failed
+  result: string | null;
+  createdBy: string | null;
+  createdAt: string;
+  doneAt: string | null;
+}
+
 // DLP: một dòng nhật ký kiểm toán thao tác quản trị.
 export interface AuditLog {
   id: number;

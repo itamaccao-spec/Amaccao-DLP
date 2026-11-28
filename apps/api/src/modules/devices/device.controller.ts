@@ -7,6 +7,7 @@ import { env } from '../../config/env.js';
 import { deviceService } from './device.service.js';
 import { parseAgentAuth } from './agent-auth.js';
 import { auditService } from '../audit/audit.service.js';
+import { commandService } from '../commands/command.service.js';
 import { enrollSchema, heartbeatSchema, updateDeviceSchema } from './device.schema.js';
 
 export const deviceController = {
@@ -29,10 +30,14 @@ export const deviceController = {
     res.download(path);
   },
 
-  // Agent hỏi có lệnh gì không (dùng cho xem màn hình trực tiếp).
+  // Agent hỏi có lệnh/ yêu cầu gì không (xem màn hình trực tiếp + lệnh điều khiển từ xa).
   async commands(_req: Request, res: Response) {
     const deviceId = res.locals.deviceId as number;
-    ok(res, { captureNow: await deviceService.isLiveRequested(deviceId) });
+    const [captureNow, pending] = await Promise.all([
+      deviceService.isLiveRequested(deviceId),
+      commandService.pending(deviceId),
+    ]);
+    ok(res, { captureNow, commands: pending });
   },
 
   // Agent gửi một khung hình (ảnh JPEG thô).

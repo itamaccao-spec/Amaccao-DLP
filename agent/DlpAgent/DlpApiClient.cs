@@ -49,6 +49,21 @@ public sealed class DlpApiClient
         res.EnsureSuccessStatusCode();
     }
 
+    public async Task<CommandsResult> GetCommandsAsync(int deviceId, string deviceKey, CancellationToken ct)
+    {
+        using var req = Authed(HttpMethod.Get, "/api/v1/agent/commands", deviceId, deviceKey, null);
+        var res = await _http.SendAsync(req, ct);
+        res.EnsureSuccessStatusCode();
+        return Unwrap(await res.Content.ReadFromJsonAsync<ApiResponse<CommandsResult>>(Json, ct));
+    }
+
+    public async Task PostCommandResultAsync(int deviceId, string deviceKey, int id, string status, string result, CancellationToken ct)
+    {
+        using var req = Authed(HttpMethod.Post, $"/api/v1/agent/commands/{id}/result", deviceId, deviceKey, new { status, result });
+        var res = await _http.SendAsync(req, ct);
+        res.EnsureSuccessStatusCode();
+    }
+
     public async Task SendActivitiesAsync(int deviceId, string deviceKey, object body, CancellationToken ct)
     {
         using var req = Authed(HttpMethod.Post, "/api/v1/agent/activities", deviceId, deviceKey, body);
@@ -83,6 +98,9 @@ public sealed class DlpApiClient
 
 public sealed record ApiResponse<T>(bool Success, T? Data, ApiError? Error);
 public sealed record ApiError(string Message);
+public sealed record CommandsResult(bool CaptureNow, RemoteCommand[]? Commands);
+public sealed record RemoteCommand(int Id, string Type, Dictionary<string, JsonElement>? Args);
+
 public sealed record EnrollResult(int DeviceId, string DeviceKey);
 public sealed record HeartbeatResult(int PolicyVersion, string Mode, string? LatestAgentVersion);
 

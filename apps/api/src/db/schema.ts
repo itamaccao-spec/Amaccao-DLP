@@ -80,6 +80,19 @@ export const activities = pgTable('activities', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
+// DLP: hàng đợi lệnh điều khiển từ xa. Agent poll, thực thi rồi ghi kết quả.
+export const commands = pgTable('commands', {
+  id: serial('id').primaryKey(),
+  deviceId: integer('device_id').notNull(),
+  type: varchar('type', { length: 30 }).notNull(), // lock|logoff|shutdown|restart|message|run|list_procs|kill_proc
+  args: jsonb('args').$type<Record<string, unknown>>(),
+  status: varchar('status', { length: 20 }).notNull().default('pending'), // pending|done|failed
+  result: varchar('result', { length: 2000 }),
+  createdBy: varchar('created_by', { length: 150 }),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  doneAt: timestamp('done_at'),
+});
+
 // DLP: ảnh màn hình bằng chứng. File nằm trên ổ đĩa server, DB chỉ giữ đường dẫn.
 export const screenshots = pgTable('screenshots', {
   id: serial('id').primaryKey(),

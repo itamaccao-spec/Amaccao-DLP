@@ -16,6 +16,7 @@ import {
   screenshotRouter,
 } from './modules/events/event.routes.js';
 import { agentActivityRouter, activityRouter } from './modules/activities/activity.routes.js';
+import { agentCommandRouter, commandRouter } from './modules/commands/command.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { auditRouter } from './modules/audit/audit.routes.js';
 import { reportRouter } from './modules/reports/report.routes.js';
@@ -37,6 +38,7 @@ export function createApp() {
   app.use('/api/v1/agent', agentPolicyRouter);
   app.use('/api/v1/agent', agentEventRouter);
   app.use('/api/v1/agent', agentActivityRouter);
+  app.use('/api/v1/agent', agentCommandRouter);
 
   // API quản trị: bắt buộc đăng nhập khi REQUIRE_ADMIN=true
   app.use('/api/v1/employees', requireAdmin, employeeRouter);
@@ -45,6 +47,7 @@ export function createApp() {
   app.use('/api/v1/settings', requireAdmin, settingsRouter);
   app.use('/api/v1/events', requireAdmin, eventRouter);
   app.use('/api/v1/activities', requireAdmin, activityRouter);
+  app.use('/api/v1/commands', requireAdmin, commandRouter);
   app.use('/api/v1/screenshots', requireAdmin, screenshotRouter);
   app.use('/api/v1/audit', requireAdmin, auditRouter);
   app.use('/api/v1/reports', requireAdmin, reportRouter);
