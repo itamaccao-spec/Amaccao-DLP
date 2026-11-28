@@ -1,12 +1,14 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using Microsoft.Extensions.Options;
 
 namespace DlpAgent;
 
 // Vòng đời agent: enroll một lần (giữ danh tính), rồi heartbeat đều đặn.
 // Mất mạng thì bỏ qua nhịp này và thử lại nhịp sau — không làm agent chết.
+[SupportedOSPlatform("windows")]
 public sealed class Worker : BackgroundService
 {
     private const string AgentVersion = "1.0.0";
@@ -15,6 +17,9 @@ public sealed class Worker : BackgroundService
     private readonly DlpApiClient _api;
     private readonly AgentOptions _opt;
     private readonly AgentState _state;
+    private readonly EnforcementState _enf = new();
+    private EventReporter? _reporter;
+    private UsbGuard? _usb;
 
     public Worker(ILogger<Worker> log, DlpApiClient api, IOptions<AgentOptions> opt)
     {
@@ -28,6 +33,14 @@ public sealed class Worker : BackgroundService
     {
         if (!_state.IsEnrolled)
             await EnrollWithRetryAsync(ct);
+        if (!_state.IsEnrolled)
+            return; // bị huỷ khi đang enroll
+
+#if DEBUG
+        UsbRules.SelfCheck();
+#endif
+        await RefreshPolicyAsync(ct);
+        StartEnforcement(ct);
 
         var interval = TimeSpan.FromSeconds(Math.Max(10, _opt.HeartbeatSeconds));
         using var timer = new PeriodicTimer(interval);
@@ -35,6 +48,30 @@ public sealed class Worker : BackgroundService
         {
             await HeartbeatOnceAsync(ct);
         } while (await WaitQuietlyAsync(timer, ct));
+    }
+
+    // Bật các guard sau khi đã có danh tính máy. Guard nào lỗi cũng không chặn guard khác.
+    private void StartEnforcement(CancellationToken ct)
+    {
+        _reporter = new EventReporter(_api, _state.DeviceId!.Value, _state.DeviceKey!, _log);
+        _ = _reporter.FlushLoopAsync(ct);
+        _usb = new UsbGuard(_enf, _reporter, _log);
+        _usb.Start();
+    }
+
+    // Tải chính sách hiệu lực. Gọi lúc khởi động và mỗi khi heartbeat báo version/mode đổi.
+    private async Task RefreshPolicyAsync(CancellationToken ct)
+    {
+        try
+        {
+            var p = await _api.GetPolicyAsync(_state.DeviceId!.Value, _state.DeviceKey!, ct);
+            _enf.Update(p);
+            _log.LogInformation("Cập nhật chính sách: version={Ver} mode={Mode}", p.Version, p.Mode);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _log.LogWarning("Tải chính sách lỗi ({Msg}), giữ chính sách cũ", ex.Message);
+        }
     }
 
     private async Task EnrollWithRetryAsync(CancellationToken ct)
@@ -74,6 +111,9 @@ public sealed class Worker : BackgroundService
             var body = new { ip = PrimaryIpv4(), lastUser = Environment.UserName, agentVersion = AgentVersion };
             var hb = await _api.HeartbeatAsync(_state.DeviceId!.Value, _state.DeviceKey!, body, ct);
             _log.LogInformation("Heartbeat OK: mode={Mode} policyVersion={Ver}", hb.Mode, hb.PolicyVersion);
+            // Server đổi chính sách hoặc gạt công tắc khẩn cấp -> tải lại.
+            if (hb.PolicyVersion != _enf.Version || hb.Mode != _enf.Policy.Mode)
+                await RefreshPolicyAsync(ct);
         }
         catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
         {
@@ -112,5 +152,11 @@ public sealed class Worker : BackgroundService
     {
         try { await Task.Delay(delay, ct); }
         catch (OperationCanceledException) { }
+    }
+
+    public override void Dispose()
+    {
+        _usb?.Dispose();
+        base.Dispose();
     }
 }

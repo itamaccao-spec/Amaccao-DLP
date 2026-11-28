@@ -33,6 +33,7 @@ export interface PolicyContent {
   blockedApps: string[]; // tên tiến trình bị tắt: zalo.exe...
   allowedDomains: string[]; // domain được ra Internet (mặc định cấm phần còn lại)
   allowedPrinters: string[]; // máy in được phép
+  allowedUsbSerials: string[]; // serial USB được phép (ngoại lệ); còn lại bị chặn
 }
 
 // DLP: chính sách hiệu lực agent tải về.

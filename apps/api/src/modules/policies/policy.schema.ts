@@ -8,6 +8,7 @@ export const policyContentSchema = z.object({
   blockedApps: stringList,
   allowedDomains: stringList,
   allowedPrinters: stringList,
+  allowedUsbSerials: stringList, // serial USB được phép (ngoại lệ); còn lại bị chặn
 });
 
 export const createPolicySchema = z.object({

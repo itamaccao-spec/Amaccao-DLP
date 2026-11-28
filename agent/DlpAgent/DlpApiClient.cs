@@ -28,14 +28,33 @@ public sealed class DlpApiClient
 
     public async Task<HeartbeatResult> HeartbeatAsync(int deviceId, string deviceKey, object body, CancellationToken ct)
     {
-        using var req = new HttpRequestMessage(HttpMethod.Post, "/api/v1/agent/heartbeat")
-        {
-            Content = JsonContent.Create(body, options: Json),
-        };
-        req.Headers.Authorization = new("Bearer", $"{deviceId}.{deviceKey}");
+        using var req = Authed(HttpMethod.Post, "/api/v1/agent/heartbeat", deviceId, deviceKey, body);
         var res = await _http.SendAsync(req, ct);
         res.EnsureSuccessStatusCode();
         return Unwrap(await res.Content.ReadFromJsonAsync<ApiResponse<HeartbeatResult>>(Json, ct));
+    }
+
+    public async Task<EffectivePolicy> GetPolicyAsync(int deviceId, string deviceKey, CancellationToken ct)
+    {
+        using var req = Authed(HttpMethod.Get, "/api/v1/agent/policy", deviceId, deviceKey, null);
+        var res = await _http.SendAsync(req, ct);
+        res.EnsureSuccessStatusCode();
+        return Unwrap(await res.Content.ReadFromJsonAsync<ApiResponse<EffectivePolicy>>(Json, ct));
+    }
+
+    public async Task SendEventsAsync(int deviceId, string deviceKey, object body, CancellationToken ct)
+    {
+        using var req = Authed(HttpMethod.Post, "/api/v1/agent/events", deviceId, deviceKey, body);
+        var res = await _http.SendAsync(req, ct);
+        res.EnsureSuccessStatusCode();
+    }
+
+    private static HttpRequestMessage Authed(HttpMethod method, string url, int deviceId, string deviceKey, object? body)
+    {
+        var req = new HttpRequestMessage(method, url);
+        if (body is not null) req.Content = JsonContent.Create(body, options: Json);
+        req.Headers.Authorization = new("Bearer", $"{deviceId}.{deviceKey}");
+        return req;
     }
 
     private static T Unwrap<T>(ApiResponse<T>? body)
@@ -50,3 +69,12 @@ public sealed record ApiResponse<T>(bool Success, T? Data, ApiError? Error);
 public sealed record ApiError(string Message);
 public sealed record EnrollResult(int DeviceId, string DeviceKey);
 public sealed record HeartbeatResult(int PolicyVersion, string Mode, string? LatestAgentVersion);
+
+// Chính sách hiệu lực agent tải về. Danh sách có thể null khi server trả thiếu → coi như rỗng.
+public sealed record EffectivePolicy(int Version, string Mode, PolicyContent Content);
+public sealed record PolicyContent(
+    string[]? BannedExtensions,
+    string[]? BlockedApps,
+    string[]? AllowedDomains,
+    string[]? AllowedPrinters,
+    string[]? AllowedUsbSerials);
