@@ -80,6 +80,14 @@ export const activities = pgTable('activities', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
+// DLP: kiểm kê phần cứng/phần mềm của máy (một dòng mỗi máy, cập nhật đè).
+export const inventories = pgTable('inventories', {
+  deviceId: integer('device_id').primaryKey(),
+  hardware: jsonb('hardware').$type<Record<string, unknown>>(),
+  software: jsonb('software').$type<unknown[]>(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
 // DLP: hàng đợi lệnh điều khiển từ xa. Agent poll, thực thi rồi ghi kết quả.
 export const commands = pgTable('commands', {
   id: serial('id').primaryKey(),

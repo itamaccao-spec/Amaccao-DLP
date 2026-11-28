@@ -7,6 +7,7 @@ import type {
   Employee,
   Device,
   DlpEvent,
+  Inventory,
   MonthlyReport,
   Policy,
   PolicyContent,
@@ -66,6 +67,9 @@ export const api = {
     enqueue: (deviceId: number, type: string, args?: Record<string, unknown>) =>
       request<Command>('/commands', { method: 'POST', body: JSON.stringify({ deviceId, type, args }) }),
     list: (deviceId: number) => request<Command[]>(`/commands?deviceId=${deviceId}`),
+  },
+  inventory: {
+    get: (deviceId: number) => request<Inventory | null>(`/inventory?deviceId=${deviceId}`),
   },
   policies: {
     list: () => request<Policy[]>('/policies'),

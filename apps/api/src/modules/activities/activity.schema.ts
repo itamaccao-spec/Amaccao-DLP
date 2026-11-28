@@ -8,6 +8,9 @@ const types = [
   'keystroke',
   'clipboard',
   'chat',
+  'keyword',
+  'software_install',
+  'software_remove',
 ] as const;
 
 export const activityInputSchema = z.object({

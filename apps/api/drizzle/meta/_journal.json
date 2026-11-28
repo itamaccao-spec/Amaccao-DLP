@@ -57,6 +57,13 @@
       "when": 1795852574917,
       "tag": "0007_outstanding_epoch",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795852925982,
+      "tag": "0008_chilly_emma_frost",
+      "breakpoints": true
     }
   ]
 }

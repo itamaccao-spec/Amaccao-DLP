@@ -88,6 +88,14 @@ export interface Trend {
   points: { day: string; total: number }[];
 }
 
+// DLP: kiểm kê phần cứng/phần mềm một máy.
+export interface Inventory {
+  deviceId: number;
+  hardware: Record<string, unknown> | null;
+  software: Record<string, unknown>[] | null;
+  updatedAt: string;
+}
+
 // DLP: một lệnh điều khiển từ xa.
 export interface Command {
   id: number;

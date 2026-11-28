@@ -71,6 +71,13 @@ public sealed class DlpApiClient
         res.EnsureSuccessStatusCode();
     }
 
+    public async Task SendInventoryAsync(int deviceId, string deviceKey, object body, CancellationToken ct)
+    {
+        using var req = Authed(HttpMethod.Post, "/api/v1/agent/inventory", deviceId, deviceKey, body);
+        var res = await _http.SendAsync(req, ct);
+        res.EnsureSuccessStatusCode();
+    }
+
     public async Task DownloadPackageAsync(int deviceId, string deviceKey, string destPath, CancellationToken ct)
     {
         using var req = Authed(HttpMethod.Get, "/api/v1/agent/download", deviceId, deviceKey, null);

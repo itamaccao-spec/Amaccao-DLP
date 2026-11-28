@@ -54,6 +54,7 @@ public sealed class Worker : BackgroundService
         VersionRules.SelfCheck();
         ChromeTime.SelfCheck();
         FileEncryptor.SelfCheck();
+        SoftwareDiff.SelfCheck();
 #endif
         StartEnforcement(ct);
         await RefreshPolicyAsync(ct); // tải chính sách & áp hosts ngay sau khi guard sẵn sàng
@@ -89,6 +90,7 @@ public sealed class Worker : BackgroundService
         _encryption = new EncryptionGuard(_enf, _log);
         _encryption.Start();
         _ = new WebHistoryCollector(_enf, _activity, _log).RunAsync(ct);
+        _ = new InventoryCollector(_api, _state, _activity, _log).RunAsync(ct);
         _ = SuperviseHelperAsync(ct);
         _ = PollCommandsAsync(ct);
     }
