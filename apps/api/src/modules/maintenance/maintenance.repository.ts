@@ -1,6 +1,6 @@
 import { lt } from 'drizzle-orm';
 import { db } from '../../db/client.js';
-import { activities, events, screenshots } from '../../db/schema.js';
+import { activities, backups, events, screenshots } from '../../db/schema.js';
 
 // Nơi DUY NHẤT trong module được truy vấn database.
 export const maintenanceRepository = {
@@ -18,5 +18,13 @@ export const maintenanceRepository = {
 
   deleteActivitiesBefore(date: Date) {
     return db.delete(activities).where(lt(activities.createdAt, date)).returning({ id: activities.id });
+  },
+
+  backupsBefore(date: Date) {
+    return db.select().from(backups).where(lt(backups.backedAt, date));
+  },
+
+  deleteBackupsBefore(date: Date) {
+    return db.delete(backups).where(lt(backups.backedAt, date)).returning({ id: backups.id });
   },
 };

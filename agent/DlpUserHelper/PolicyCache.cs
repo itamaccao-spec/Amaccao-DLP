@@ -3,7 +3,7 @@ namespace DlpUserHelper;
 // Giữ cờ giám sát hiện tại, làm mới từ server mỗi 60 giây.
 public sealed class PolicyCache : IDisposable
 {
-    private volatile MonFlags _mon = new(false, false, false);
+    private volatile MonFlags _mon = new(false, false, false, false);
     private volatile string[] _keywords = Array.Empty<string>();
     private readonly HelperClient _client;
     private readonly System.Threading.Timer _timer;

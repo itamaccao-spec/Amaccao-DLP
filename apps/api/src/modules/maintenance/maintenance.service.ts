@@ -22,10 +22,21 @@ export const maintenanceService = {
     const deletedEvents = await maintenanceRepository.deleteEventsBefore(eventCutoff);
     const deletedActivities = await maintenanceRepository.deleteActivitiesBefore(eventCutoff);
 
+    const oldBackups = await maintenanceRepository.backupsBefore(eventCutoff);
+    for (const b of oldBackups) {
+      try {
+        await unlink(resolve(b.filePath));
+      } catch {
+        /* file đã mất thì bỏ qua */
+      }
+    }
+    await maintenanceRepository.deleteBackupsBefore(eventCutoff);
+
     return {
       deletedScreenshots: oldShots.length,
       deletedEvents: deletedEvents.length,
       deletedActivities: deletedActivities.length,
+      deletedBackups: oldBackups.length,
     };
   },
 };

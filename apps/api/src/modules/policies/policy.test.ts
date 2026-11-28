@@ -35,6 +35,8 @@ const content = {
     captureKeystrokes: false,
     captureClipboard: false,
     encryptOnSend: true,
+    backupEditedFiles: false,
+    screenWatermark: false,
   },
 };
 const policyRow = { id: 3, content, createdBy: 'it-admin', createdAt: new Date('2026-11-28') };

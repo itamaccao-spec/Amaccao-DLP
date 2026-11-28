@@ -48,6 +48,8 @@ export interface MonitoringFlags {
   captureKeystrokes: boolean;
   captureClipboard: boolean;
   encryptOnSend: boolean; // mã hoá file khi gửi ra ngoài (USB/email)
+  backupEditedFiles: boolean; // tự backup tài liệu nhân viên sửa
+  screenWatermark: boolean; // dán watermark lên màn hình
 }
 
 // DLP: chính sách hiệu lực agent tải về.
@@ -87,6 +89,16 @@ export interface MonthlyReport {
 export interface Trend {
   days: number;
   points: { day: string; total: number }[];
+}
+
+// DLP: một bản backup tài liệu.
+export interface Backup {
+  id: number;
+  deviceId: number;
+  username: string | null;
+  origPath: string;
+  size: number;
+  backedAt: string;
 }
 
 // DLP: kiểm kê phần cứng/phần mềm một máy.

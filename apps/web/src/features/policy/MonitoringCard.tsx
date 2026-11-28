@@ -12,6 +12,8 @@ const EMPTY_MON: MonitoringFlags = {
   captureKeystrokes: false,
   captureClipboard: false,
   encryptOnSend: false,
+  backupEditedFiles: false,
+  screenWatermark: false,
 };
 
 const EMPTY_CONTENT: PolicyContent = {
@@ -31,6 +33,8 @@ const FLAGS: { key: keyof MonitoringFlags; label: string; warn?: boolean }[] = [
   { key: 'logFileOps', label: 'Ghi thao tác file trên USB' },
   { key: 'logWebHistory', label: 'Thu lịch sử web' },
   { key: 'trackAppUsage', label: 'Thống kê thời lượng app + idle' },
+  { key: 'backupEditedFiles', label: 'Tự backup tài liệu nhân viên sửa' },
+  { key: 'screenWatermark', label: 'Dán watermark lên màn hình (chống chụp ảnh)' },
   { key: 'captureClipboard', label: 'Ghi clipboard', warn: true },
   { key: 'captureKeystrokes', label: 'Ghi gõ phím (keylogger)', warn: true },
 ];

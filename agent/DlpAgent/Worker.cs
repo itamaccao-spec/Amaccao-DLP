@@ -28,6 +28,7 @@ public sealed class Worker : BackgroundService
     private UsbWriteGuard? _usbWrite;
     private FileOpsWatcher? _fileOps;
     private EncryptionGuard? _encryption;
+    private BackupWatcher? _backup;
     private bool _updateStaged;
 
     public Worker(ILogger<Worker> log, DlpApiClient api, IOptions<AgentOptions> opt)
@@ -90,6 +91,8 @@ public sealed class Worker : BackgroundService
         _fileOps.Start();
         _encryption = new EncryptionGuard(_enf, _log);
         _encryption.Start();
+        _backup = new BackupWatcher(_enf, _api, _state, _log);
+        _backup.Start();
         var keyword = new KeywordScanner(_enf, _reporter);
         _ = new WebHistoryCollector(_enf, _activity, keyword, _log).RunAsync(ct);
         _ = new InventoryCollector(_api, _state, _activity, _log).RunAsync(ct);
@@ -281,6 +284,7 @@ public sealed class Worker : BackgroundService
         _print?.Dispose();
         _fileOps?.Dispose();
         _encryption?.Dispose();
+        _backup?.Dispose();
         base.Dispose();
     }
 }

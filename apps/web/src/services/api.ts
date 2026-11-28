@@ -2,6 +2,7 @@ import type {
   ApiResponse,
   Activity,
   AuditLog,
+  Backup,
   Command,
   CreateEmployeeInput,
   Employee,
@@ -70,6 +71,10 @@ export const api = {
   },
   inventory: {
     get: (deviceId: number) => request<Inventory | null>(`/inventory?deviceId=${deviceId}`),
+  },
+  backups: {
+    list: (deviceId: number) => request<Backup[]>(`/backups?deviceId=${deviceId}`),
+    downloadUrl: (id: number) => `${BASE}/backups/${id}/download`,
   },
   policies: {
     list: () => request<Policy[]>('/policies'),

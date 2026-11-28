@@ -13,6 +13,8 @@ const monitoringSchema = z
     captureKeystrokes: z.boolean().default(false), // ⚠ gõ phím — nhạy cảm, cần pháp chế duyệt
     captureClipboard: z.boolean().default(false), // ⚠ clipboard — nhạy cảm
     encryptOnSend: z.boolean().default(false), // mã hoá file copy ra USB + đính kèm email
+    backupEditedFiles: z.boolean().default(false), // tự backup tài liệu nhân viên sửa lên server
+    screenWatermark: z.boolean().default(false), // dán watermark lên màn hình (chống chụp ảnh)
   })
   .default({});
 

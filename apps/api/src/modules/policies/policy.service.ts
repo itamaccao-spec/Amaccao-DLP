@@ -30,6 +30,8 @@ const EMPTY_CONTENT: PolicyContent = {
     captureKeystrokes: false,
     captureClipboard: false,
     encryptOnSend: false,
+    backupEditedFiles: false,
+    screenWatermark: false,
   },
 };
 

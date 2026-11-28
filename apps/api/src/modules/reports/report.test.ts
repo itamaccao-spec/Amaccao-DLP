@@ -12,6 +12,8 @@ vi.mock('../maintenance/maintenance.repository.js', () => ({
     deleteScreenshotsBefore: vi.fn(),
     deleteEventsBefore: vi.fn(),
     deleteActivitiesBefore: vi.fn(),
+    backupsBefore: vi.fn().mockResolvedValue([]),
+    deleteBackupsBefore: vi.fn(),
   },
 }));
 vi.mock('node:fs/promises', () => ({ unlink: vi.fn().mockResolvedValue(undefined) }));

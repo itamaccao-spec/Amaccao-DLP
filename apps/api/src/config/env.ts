@@ -28,6 +28,8 @@ const envSchema = z.object({
   AGENT_PACKAGE_PATH: z.string().default('./data/agent/DlpAgent.zip'),
   // Khung hình "xem màn hình trực tiếp" (chỉ giữ khung mới nhất mỗi máy).
   LIVE_DIR: z.string().default('./data/live'),
+  // Nơi lưu bản backup tài liệu nhân viên sửa.
+  BACKUP_DIR: z.string().default('./data/backups'),
 });
 
 export const env = envSchema.parse(process.env);

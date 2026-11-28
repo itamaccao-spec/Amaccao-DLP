@@ -80,6 +80,17 @@ export const activities = pgTable('activities', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
+// DLP: bản backup tài liệu nhân viên sửa. File trên ổ đĩa, DB giữ đường dẫn.
+export const backups = pgTable('backups', {
+  id: serial('id').primaryKey(),
+  deviceId: integer('device_id').notNull(),
+  username: varchar('username', { length: 150 }),
+  origPath: varchar('orig_path', { length: 400 }).notNull(),
+  filePath: varchar('file_path', { length: 400 }).notNull(),
+  size: integer('size').notNull(),
+  backedAt: timestamp('backed_at').defaultNow().notNull(),
+});
+
 // DLP: kiểm kê phần cứng/phần mềm của máy (một dòng mỗi máy, cập nhật đè).
 export const inventories = pgTable('inventories', {
   deviceId: integer('device_id').primaryKey(),

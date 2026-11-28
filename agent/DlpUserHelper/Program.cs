@@ -22,7 +22,8 @@ internal static class Program
         new ClipboardCollector(policy, reporter, alert).Start();
         new KeystrokeCollector(policy, reporter, alert).Install();
         _ = new LiveCapturer(client).RunAsync(CancellationToken.None);
+        using var watermark = new WatermarkOverlay(policy); // tự ẩn/hiện theo cờ
 
-        Application.Run(); // message pump cho hook bàn phím + timer clipboard
+        Application.Run(); // message pump cho hook bàn phím + timer clipboard + watermark
     }
 }

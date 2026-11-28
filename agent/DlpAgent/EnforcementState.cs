@@ -3,7 +3,8 @@ namespace DlpAgent;
 // Giữ chính sách hiệu lực hiện tại cho các guard đọc. Worker cập nhật khi version/mode đổi.
 public sealed class EnforcementState
 {
-    private static readonly MonitoringFlags AllOff = new(false, false, false, false, false, false, false);
+    private static readonly MonitoringFlags AllOff =
+        new(false, false, false, false, false, false, false, false, false);
 
     private volatile EffectivePolicy _policy =
         new(0, "block", new PolicyContent(null, null, null, null, null, null, null, null), null);

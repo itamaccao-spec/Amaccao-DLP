@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace DlpUserHelper;
 
 public sealed record Identity(int DeviceId, string DeviceKey);
-public sealed record MonFlags(bool TrackAppUsage, bool CaptureClipboard, bool CaptureKeystrokes);
+public sealed record MonFlags(bool TrackAppUsage, bool CaptureClipboard, bool CaptureKeystrokes, bool ScreenWatermark);
 
 // Client tối giản cho helper: đọc danh tính máy từ ProgramData, tải cờ giám sát, gửi hoạt động.
 public sealed class HelperClient
@@ -64,7 +64,8 @@ public sealed class HelperClient
         res.EnsureSuccessStatusCode();
         var body = await res.Content.ReadFromJsonAsync<ApiResponse<PolicyData>>(Json, ct);
         var m = body?.Data?.Content?.Monitoring;
-        var mon = new MonFlags(m?.TrackAppUsage ?? false, m?.CaptureClipboard ?? false, m?.CaptureKeystrokes ?? false);
+        var mon = new MonFlags(m?.TrackAppUsage ?? false, m?.CaptureClipboard ?? false,
+            m?.CaptureKeystrokes ?? false, m?.ScreenWatermark ?? false);
         return (mon, body?.Data?.Content?.Keywords ?? Array.Empty<string>());
     }
 
@@ -108,6 +109,6 @@ public sealed class HelperClient
     private sealed record ApiResponse<T>(bool Success, T? Data);
     private sealed record PolicyData(ContentData? Content);
     private sealed record ContentData(MonData? Monitoring, string[]? Keywords);
-    private sealed record MonData(bool TrackAppUsage, bool CaptureClipboard, bool CaptureKeystrokes);
+    private sealed record MonData(bool TrackAppUsage, bool CaptureClipboard, bool CaptureKeystrokes, bool ScreenWatermark);
     private sealed record CommandData(bool CaptureNow);
 }
