@@ -20,6 +20,7 @@ public sealed class Worker : BackgroundService
     private readonly EnforcementState _enf = new();
     private EventReporter? _reporter;
     private UsbGuard? _usb;
+    private AppGuard? _app;
 
     public Worker(ILogger<Worker> log, DlpApiClient api, IOptions<AgentOptions> opt)
     {
@@ -38,6 +39,8 @@ public sealed class Worker : BackgroundService
 
 #if DEBUG
         UsbRules.SelfCheck();
+        AppRules.SelfCheck();
+        AvRules.SelfCheck();
 #endif
         await RefreshPolicyAsync(ct);
         StartEnforcement(ct);
@@ -57,6 +60,9 @@ public sealed class Worker : BackgroundService
         _ = _reporter.FlushLoopAsync(ct);
         _usb = new UsbGuard(_enf, _reporter, _log);
         _usb.Start();
+        _app = new AppGuard(_enf, _reporter, _log);
+        _app.Start();
+        _ = new AvMonitor(_reporter, _log).RunAsync(ct);
     }
 
     // Tải chính sách hiệu lực. Gọi lúc khởi động và mỗi khi heartbeat báo version/mode đổi.
@@ -157,6 +163,7 @@ public sealed class Worker : BackgroundService
     public override void Dispose()
     {
         _usb?.Dispose();
+        _app?.Dispose();
         base.Dispose();
     }
 }
