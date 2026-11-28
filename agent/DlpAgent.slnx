@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="DlpAgent/DlpAgent.csproj" />
+  <Project Path="DlpWatchdog/DlpWatchdog.csproj" />
+</Solution>
