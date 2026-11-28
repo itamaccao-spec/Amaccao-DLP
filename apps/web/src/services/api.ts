@@ -1,4 +1,4 @@
-import type { ApiResponse, CreateEmployeeInput, Employee } from '@amaccao/shared';
+import type { ApiResponse, CreateEmployeeInput, Employee, Device } from '@amaccao/shared';
 
 // Nơi DUY NHẤT frontend gọi backend.
 const BASE = '/api/v1';
@@ -19,5 +19,8 @@ export const api = {
     create: (data: CreateEmployeeInput) =>
       request<Employee>('/employees', { method: 'POST', body: JSON.stringify(data) }),
     remove: (id: number) => request<{ id: number }>(`/employees/${id}`, { method: 'DELETE' }),
+  },
+  devices: {
+    list: () => request<Device[]>('/devices'),
   },
 };

@@ -23,3 +23,17 @@ export interface Employee {
 
 export type CreateEmployeeInput = Pick<Employee, 'code' | 'fullName'> &
   Partial<Pick<Employee, 'email' | 'department'>>;
+
+// DLP: máy nhân viên đã cài agent (bản web quản trị thấy, không có keyHash).
+export interface Device {
+  id: number;
+  hostname: string;
+  adComputer: string | null;
+  lastUser: string | null;
+  osVersion: string | null;
+  agentVersion: string | null;
+  ip: string | null;
+  status: string; // 'active' | 'revoked'
+  lastSeenAt: string | null;
+  enrolledAt: string;
+}
