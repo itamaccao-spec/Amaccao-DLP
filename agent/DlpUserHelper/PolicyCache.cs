@@ -4,6 +4,7 @@ namespace DlpUserHelper;
 public sealed class PolicyCache : IDisposable
 {
     private volatile MonFlags _mon = new(false, false, false);
+    private volatile string[] _keywords = Array.Empty<string>();
     private readonly HelperClient _client;
     private readonly System.Threading.Timer _timer;
 
@@ -14,11 +15,17 @@ public sealed class PolicyCache : IDisposable
     }
 
     public MonFlags Mon => _mon;
+    public string[] Keywords => _keywords;
 
     private async Task Refresh()
     {
-        try { _mon = await _client.GetMonitoringAsync(CancellationToken.None); }
-        catch { /* giữ cờ cũ nếu lỗi mạng */ }
+        try
+        {
+            var (mon, keywords) = await _client.GetPolicyAsync(CancellationToken.None);
+            _mon = mon;
+            _keywords = keywords;
+        }
+        catch { /* giữ giá trị cũ nếu lỗi mạng */ }
     }
 
     public void Dispose() => _timer.Dispose();

@@ -11,6 +11,7 @@ const CHANNEL_LABEL: Record<string, string> = {
   email: 'Email',
   software: 'Phần mềm',
   av: 'Diệt virus',
+  keyword: '🔔 Từ khoá',
 };
 
 function formatTime(value: string): string {

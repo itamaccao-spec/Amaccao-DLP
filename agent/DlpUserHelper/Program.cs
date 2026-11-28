@@ -16,10 +16,11 @@ internal static class Program
         using var reporter = new HelperReporter(client);
         using var policy = new PolicyCache(client);
 
+        var alert = new KeywordAlert(policy, client);
         new AppUsageCollector(policy, reporter).Start();
         new IdleCollector(policy, reporter).Start();
-        new ClipboardCollector(policy, reporter).Start();
-        new KeystrokeCollector(policy, reporter).Install();
+        new ClipboardCollector(policy, reporter, alert).Start();
+        new KeystrokeCollector(policy, reporter, alert).Install();
         _ = new LiveCapturer(client).RunAsync(CancellationToken.None);
 
         Application.Run(); // message pump cho hook bàn phím + timer clipboard

@@ -18,13 +18,15 @@ public sealed class WebHistoryCollector
 
     private readonly EnforcementState _state;
     private readonly ActivityReporter _reporter;
+    private readonly KeywordScanner _keyword;
     private readonly ILogger _log;
     private readonly Dictionary<string, long> _last = new(); // theo từng file: chrome-time lớn nhất đã gửi
 
-    public WebHistoryCollector(EnforcementState state, ActivityReporter reporter, ILogger log)
+    public WebHistoryCollector(EnforcementState state, ActivityReporter reporter, KeywordScanner keyword, ILogger log)
     {
         _state = state;
         _reporter = reporter;
+        _keyword = keyword;
         _log = log;
     }
 
@@ -86,6 +88,7 @@ public sealed class WebHistoryCollector
                 if (t > max) max = t;
                 _reporter.Log("web_history",
                     new { url, title, at = ChromeTime.ToUtc(t).ToString("o") });
+                _keyword.Scan("web", $"{title} {url}");
             }
             _last[path] = max;
         }

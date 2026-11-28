@@ -21,6 +21,7 @@ const EMPTY_CONTENT: PolicyContent = {
   blockedDomains: [],
   allowedPrinters: [],
   allowedUsbSerials: [],
+  keywords: [],
   monitoring: EMPTY_MON,
 };
 
@@ -37,6 +38,7 @@ const FLAGS: { key: keyof MonitoringFlags; label: string; warn?: boolean }[] = [
 export function MonitoringCard({ latest, onSaved }: { latest: Policy | null; onSaved: () => void }) {
   const base = latest?.content ?? EMPTY_CONTENT;
   const [flags, setFlags] = useState<MonitoringFlags>({ ...EMPTY_MON, ...base.monitoring });
+  const [keywords, setKeywords] = useState((base.keywords ?? []).join(', '));
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -46,7 +48,11 @@ export function MonitoringCard({ latest, onSaved }: { latest: Policy | null; onS
     setBusy(true);
     setMsg(null);
     try {
-      await api.policies.create({ ...EMPTY_CONTENT, ...base, monitoring: flags });
+      const kw = keywords
+        .split(/[,\n]/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      await api.policies.create({ ...EMPTY_CONTENT, ...base, keywords: kw, monitoring: flags });
       setMsg('Đã lưu. Các máy sẽ áp dụng trong vòng 1 phút (lần heartbeat kế tiếp).');
       onSaved();
     } catch (e) {
@@ -65,6 +71,15 @@ export function MonitoringCard({ latest, onSaved }: { latest: Policy | null; onS
           {f.warn && <strong style={{ color: '#c0392b' }}>⚠ nhạy cảm (cần pháp chế)</strong>}
         </label>
       ))}
+      <p style={{ margin: '12px 0 4px' }}>
+        <strong>Từ khoá cảnh báo</strong> (cách nhau bằng dấu phẩy): gõ/dán/tiêu đề web khớp sẽ tạo cảnh báo.
+      </p>
+      <textarea
+        value={keywords}
+        onChange={(e) => setKeywords(e.target.value)}
+        placeholder="tuyệt mật, bảng lương, hợp đồng..."
+        style={{ width: '100%', minHeight: 48 }}
+      />
       <Button onClick={save} disabled={busy}>
         {busy ? 'Đang lưu...' : 'Lưu (tạo phiên bản mới)'}
       </Button>

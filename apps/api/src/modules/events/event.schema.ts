@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const channels = ['usb', 'app', 'print', 'web', 'email', 'software', 'av'] as const;
+const channels = ['usb', 'app', 'print', 'web', 'email', 'software', 'av', 'keyword'] as const;
 
 // Một sự kiện agent gửi lên. screenshotB64 chỉ gửi khi vi phạm (ảnh JPEG mã base64).
 export const eventInputSchema = z.object({

@@ -26,6 +26,7 @@ const content = {
   blockedDomains: ['facebook.com'],
   allowedPrinters: ['HP-Office'],
   allowedUsbSerials: ['07A1B2C3'],
+  keywords: ['tuyệt mật', 'lương'],
   monitoring: {
     blockUsbWrite: false,
     logFileOps: true,

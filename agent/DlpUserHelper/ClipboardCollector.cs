@@ -8,13 +8,15 @@ public sealed class ClipboardCollector
 {
     private readonly PolicyCache _policy;
     private readonly HelperReporter _reporter;
+    private readonly KeywordAlert _alert;
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 2000 };
     private string _last = "";
 
-    public ClipboardCollector(PolicyCache policy, HelperReporter reporter)
+    public ClipboardCollector(PolicyCache policy, HelperReporter reporter, KeywordAlert alert)
     {
         _policy = policy;
         _reporter = reporter;
+        _alert = alert;
         _timer.Tick += (_, _) => Tick();
     }
 
@@ -30,6 +32,7 @@ public sealed class ClipboardCollector
             if (text.Length == 0 || text == _last) return;
             _last = text;
             _reporter.Log("clipboard", new { text = text.Length > 500 ? text[..500] : text });
+            _alert.Check("clipboard", text); // khớp từ khoá nhạy cảm thì cảnh báo
         }
         catch
         {

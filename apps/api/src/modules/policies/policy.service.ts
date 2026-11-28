@@ -21,6 +21,7 @@ const EMPTY_CONTENT: PolicyContent = {
   blockedDomains: [],
   allowedPrinters: [],
   allowedUsbSerials: [],
+  keywords: [],
   monitoring: {
     blockUsbWrite: false,
     logFileOps: false,

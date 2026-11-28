@@ -23,6 +23,7 @@ export const policyContentSchema = z.object({
   blockedDomains: stringList, // domain agent chặn tại máy (hosts): mạng xã hội, cloud cá nhân...
   allowedPrinters: stringList,
   allowedUsbSerials: stringList, // serial USB được phép (ngoại lệ); còn lại bị chặn
+  keywords: stringList, // từ khoá nhạy cảm: gõ/dán/tiêu đề cửa sổ/web khớp thì tạo cảnh báo
   monitoring: monitoringSchema,
 });
 

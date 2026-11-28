@@ -6,7 +6,7 @@ public sealed class EnforcementState
     private static readonly MonitoringFlags AllOff = new(false, false, false, false, false, false, false);
 
     private volatile EffectivePolicy _policy =
-        new(0, "block", new PolicyContent(null, null, null, null, null, null, null), null);
+        new(0, "block", new PolicyContent(null, null, null, null, null, null, null, null), null);
 
     public EffectivePolicy Policy => _policy;
     public int Version => _policy.Version;
@@ -16,6 +16,9 @@ public sealed class EnforcementState
 
     // Cờ giám sát; thiếu thì coi như tắt hết.
     public MonitoringFlags Mon => _policy.Content.Monitoring ?? AllOff;
+
+    // Từ khoá nhạy cảm để cảnh báo.
+    public string[] Keywords => _policy.Content.Keywords ?? Array.Empty<string>();
 
     // Khoá công ty để mã hoá/giải mã (null nếu server chưa gửi).
     public byte[]? EncryptionKey

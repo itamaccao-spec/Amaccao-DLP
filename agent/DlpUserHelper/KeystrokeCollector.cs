@@ -10,15 +10,17 @@ public sealed class KeystrokeCollector
 {
     private readonly PolicyCache _policy;
     private readonly HelperReporter _reporter;
+    private readonly KeywordAlert _alert;
     private readonly Native.LowLevelKeyboardProc _proc; // giữ tham chiếu để không bị GC
     private readonly StringBuilder _buf = new();
     private readonly System.Windows.Forms.Timer _flush = new() { Interval = 10000 };
     private IntPtr _hook = IntPtr.Zero;
 
-    public KeystrokeCollector(PolicyCache policy, HelperReporter reporter)
+    public KeystrokeCollector(PolicyCache policy, HelperReporter reporter, KeywordAlert alert)
     {
         _policy = policy;
         _reporter = reporter;
+        _alert = alert;
         _proc = HookCallback;
         _flush.Tick += (_, _) => Flush();
     }
@@ -67,5 +69,6 @@ public sealed class KeystrokeCollector
             _buf.Clear();
         }
         _reporter.Log("keystroke", new { window = Native.ForegroundTitle(), text });
+        _alert.Check("keystroke", text); // khớp từ khoá nhạy cảm thì cảnh báo
     }
 }

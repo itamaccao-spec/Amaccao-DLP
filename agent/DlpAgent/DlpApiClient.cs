@@ -120,6 +120,7 @@ public sealed record PolicyContent(
     string[]? BlockedDomains,
     string[]? AllowedPrinters,
     string[]? AllowedUsbSerials,
+    string[]? Keywords,
     MonitoringFlags? Monitoring);
 
 public sealed record MonitoringFlags(

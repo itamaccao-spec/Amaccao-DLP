@@ -58,13 +58,28 @@ public sealed class HelperClient
         return "http://localhost:4100";
     }
 
-    public async Task<MonFlags> GetMonitoringAsync(CancellationToken ct)
+    public async Task<(MonFlags mon, string[] keywords)> GetPolicyAsync(CancellationToken ct)
     {
         var res = await _http.GetAsync("/api/v1/agent/policy", ct);
         res.EnsureSuccessStatusCode();
         var body = await res.Content.ReadFromJsonAsync<ApiResponse<PolicyData>>(Json, ct);
         var m = body?.Data?.Content?.Monitoring;
-        return new MonFlags(m?.TrackAppUsage ?? false, m?.CaptureClipboard ?? false, m?.CaptureKeystrokes ?? false);
+        var mon = new MonFlags(m?.TrackAppUsage ?? false, m?.CaptureClipboard ?? false, m?.CaptureKeystrokes ?? false);
+        return (mon, body?.Data?.Content?.Keywords ?? Array.Empty<string>());
+    }
+
+    // Gửi một cảnh báo (sự kiện) — dùng cho khớp từ khoá ở helper.
+    public async Task PostEventAsync(string channel, string rule, object detail, CancellationToken ct)
+    {
+        var body = new
+        {
+            events = new[]
+            {
+                new { occurredAt = DateTime.UtcNow.ToString("o"), channel, action = "logged", rule, detail },
+            },
+        };
+        var res = await _http.PostAsJsonAsync("/api/v1/agent/events", body, Json, ct);
+        res.EnsureSuccessStatusCode();
     }
 
     public async Task PostActivitiesAsync(object body, CancellationToken ct)
@@ -92,7 +107,7 @@ public sealed class HelperClient
 
     private sealed record ApiResponse<T>(bool Success, T? Data);
     private sealed record PolicyData(ContentData? Content);
-    private sealed record ContentData(MonData? Monitoring);
+    private sealed record ContentData(MonData? Monitoring, string[]? Keywords);
     private sealed record MonData(bool TrackAppUsage, bool CaptureClipboard, bool CaptureKeystrokes);
     private sealed record CommandData(bool CaptureNow);
 }

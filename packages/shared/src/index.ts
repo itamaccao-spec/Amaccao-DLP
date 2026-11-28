@@ -35,6 +35,7 @@ export interface PolicyContent {
   blockedDomains: string[]; // domain agent chặn tại máy qua file hosts
   allowedPrinters: string[]; // máy in được phép
   allowedUsbSerials: string[]; // serial USB được phép (ngoại lệ); còn lại bị chặn
+  keywords: string[]; // từ khoá nhạy cảm để cảnh báo
   monitoring: MonitoringFlags;
 }
 
