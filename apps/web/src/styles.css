@@ -1,0 +1,92 @@
+:root {
+  --color-primary: #0b5ed7; /* xanh AMACCAO — đổi theo mã màu logo */
+  --color-bg: #f5f7fb;
+  --color-border: #e2e6ee;
+  --color-text: #1f2937;
+  --color-danger: #dc2626;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 24px;
+  background: var(--color-primary);
+  color: #fff;
+}
+.topbar nav a {
+  color: #fff;
+  opacity: 0.8;
+  text-decoration: none;
+}
+.topbar nav a.active {
+  opacity: 1;
+  font-weight: 600;
+}
+.content {
+  max-width: 960px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+.card {
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.btn {
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 14px;
+  cursor: pointer;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 500;
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--color-danger);
+}
+.form-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.form-row input {
+  flex: 1;
+  min-width: 140px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--color-border);
+}
+th {
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 600;
+}
+.error {
+  color: var(--color-danger);
+}

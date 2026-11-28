@@ -1,0 +1,28 @@
+# Mở file này trong VSCode (extension REST Client) rồi bấm "Send Request"
+@base = http://localhost:4000/api/v1
+
+### Kiểm tra API sống
+GET {{base}}/health
+
+### Danh sách nhân viên
+GET {{base}}/employees
+
+### Tạo nhân viên
+POST {{base}}/employees
+Content-Type: application/json
+
+{
+  "code": "NV001",
+  "fullName": "Nguyễn Văn A",
+  "email": "a@amaccao.vn",
+  "department": "Phòng IT"
+}
+
+### Sửa nhân viên
+PATCH {{base}}/employees/1
+Content-Type: application/json
+
+{ "department": "Phòng Hành chính" }
+
+### Xoá nhân viên
+DELETE {{base}}/employees/1
