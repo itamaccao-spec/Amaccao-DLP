@@ -3,10 +3,10 @@ namespace DlpAgent;
 // Giữ chính sách hiệu lực hiện tại cho các guard đọc. Worker cập nhật khi version/mode đổi.
 public sealed class EnforcementState
 {
-    private static readonly MonitoringFlags AllOff = new(false, false, false, false, false, false);
+    private static readonly MonitoringFlags AllOff = new(false, false, false, false, false, false, false);
 
     private volatile EffectivePolicy _policy =
-        new(0, "block", new PolicyContent(null, null, null, null, null, null, null));
+        new(0, "block", new PolicyContent(null, null, null, null, null, null, null), null);
 
     public EffectivePolicy Policy => _policy;
     public int Version => _policy.Version;
@@ -16,6 +16,18 @@ public sealed class EnforcementState
 
     // Cờ giám sát; thiếu thì coi như tắt hết.
     public MonitoringFlags Mon => _policy.Content.Monitoring ?? AllOff;
+
+    // Khoá công ty để mã hoá/giải mã (null nếu server chưa gửi).
+    public byte[]? EncryptionKey
+    {
+        get
+        {
+            var k = _policy.EncryptionKey;
+            if (string.IsNullOrEmpty(k)) return null;
+            try { return Convert.FromBase64String(k); }
+            catch { return null; }
+        }
+    }
 
     public void Update(EffectivePolicy p) => _policy = p;
 }

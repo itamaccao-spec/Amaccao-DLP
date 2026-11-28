@@ -49,7 +49,8 @@ export async function ensureIdentity(): Promise<Identity> {
 export interface EffectivePolicy {
   version: number;
   mode: 'block' | 'log_only';
-  content: { bannedExtensions?: string[] };
+  content: { bannedExtensions?: string[]; monitoring?: { encryptOnSend?: boolean } };
+  encryptionKey?: string;
 }
 
 export function getPolicy(id: Identity): Promise<EffectivePolicy> {

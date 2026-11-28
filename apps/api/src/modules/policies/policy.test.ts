@@ -10,6 +10,8 @@ vi.mock('./policy.repository.js', () => ({
     create: vi.fn(),
     getMode: vi.fn(),
     setMode: vi.fn(),
+    getSetting: vi.fn(),
+    setSetting: vi.fn(),
   },
 }));
 
@@ -31,6 +33,7 @@ const content = {
     trackAppUsage: true,
     captureKeystrokes: false,
     captureClipboard: false,
+    encryptOnSend: true,
   },
 };
 const policyRow = { id: 3, content, createdBy: 'it-admin', createdAt: new Date('2026-11-28') };

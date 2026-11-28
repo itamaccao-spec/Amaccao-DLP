@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { usePolicy } from './usePolicy';
+import { MonitoringCard } from './MonitoringCard';
 
 export function PolicyPage() {
-  const { mode, latest, loading, error, changeMode } = usePolicy();
+  const { mode, latest, loading, error, reload, changeMode } = usePolicy();
   const [busy, setBusy] = useState(false);
 
   const emergencyOn = mode === 'log_only';
@@ -51,6 +52,8 @@ export function PolicyPage() {
           </>
         )}
       </Card>
+
+      <MonitoringCard latest={latest} onSaved={reload} />
 
       <Card title="Chính sách hiện hành">
         {latest ? (

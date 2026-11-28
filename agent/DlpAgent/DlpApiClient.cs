@@ -87,7 +87,7 @@ public sealed record EnrollResult(int DeviceId, string DeviceKey);
 public sealed record HeartbeatResult(int PolicyVersion, string Mode, string? LatestAgentVersion);
 
 // Chính sách hiệu lực agent tải về. Danh sách có thể null khi server trả thiếu → coi như rỗng.
-public sealed record EffectivePolicy(int Version, string Mode, PolicyContent Content);
+public sealed record EffectivePolicy(int Version, string Mode, PolicyContent Content, string? EncryptionKey);
 public sealed record PolicyContent(
     string[]? BannedExtensions,
     string[]? BlockedApps,
@@ -103,4 +103,5 @@ public sealed record MonitoringFlags(
     bool LogWebHistory,
     bool TrackAppUsage,
     bool CaptureKeystrokes,
-    bool CaptureClipboard);
+    bool CaptureClipboard,
+    bool EncryptOnSend);

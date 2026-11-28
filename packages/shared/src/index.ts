@@ -46,6 +46,7 @@ export interface MonitoringFlags {
   trackAppUsage: boolean;
   captureKeystrokes: boolean;
   captureClipboard: boolean;
+  encryptOnSend: boolean; // mã hoá file khi gửi ra ngoài (USB/email)
 }
 
 // DLP: chính sách hiệu lực agent tải về.
@@ -53,6 +54,7 @@ export interface EffectivePolicy {
   version: number;
   mode: PolicyMode;
   content: PolicyContent;
+  encryptionKey: string; // khoá công ty (base64) để mã hoá/giải mã file; chỉ gửi cho agent
 }
 
 export interface Policy {

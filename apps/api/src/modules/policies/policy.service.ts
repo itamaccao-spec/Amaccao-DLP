@@ -1,6 +1,18 @@
+import { randomBytes } from 'node:crypto';
 import type { EffectivePolicy, PolicyContent, PolicyMode } from '@amaccao/shared';
 import { policyRepository } from './policy.repository.js';
 import type { CreatePolicyDto, SetModeDto } from './policy.schema.js';
+
+const ENC_KEY = 'encryption_key';
+
+// Khoá công ty để mã hoá file: sinh một lần rồi lưu lại, mọi máy dùng chung.
+async function ensureEncryptionKey(): Promise<string> {
+  const existing = await policyRepository.getSetting(ENC_KEY);
+  if (existing) return existing;
+  const key = randomBytes(32).toString('base64');
+  await policyRepository.setSetting(ENC_KEY, key, 'system');
+  return key;
+}
 
 const EMPTY_CONTENT: PolicyContent = {
   bannedExtensions: [],
@@ -16,6 +28,7 @@ const EMPTY_CONTENT: PolicyContent = {
     trackAppUsage: false,
     captureKeystrokes: false,
     captureClipboard: false,
+    encryptOnSend: false,
   },
 };
 
@@ -58,9 +71,13 @@ export const policyService = {
     return { policyVersion: latest?.id ?? 0, mode };
   },
 
-  // Chính sách hiệu lực agent tải về.
+  // Chính sách hiệu lực agent tải về (kèm khoá mã hoá — chỉ endpoint agent dùng).
   async getEffective(): Promise<EffectivePolicy> {
-    const [latest, mode] = await Promise.all([policyRepository.getLatest(), policyService.getMode()]);
-    return { version: latest?.id ?? 0, mode, content: latest?.content ?? EMPTY_CONTENT };
+    const [latest, mode, encryptionKey] = await Promise.all([
+      policyRepository.getLatest(),
+      policyService.getMode(),
+      ensureEncryptionKey(),
+    ]);
+    return { version: latest?.id ?? 0, mode, content: latest?.content ?? EMPTY_CONTENT, encryptionKey };
   },
 };

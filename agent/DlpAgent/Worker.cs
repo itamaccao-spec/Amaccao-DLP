@@ -27,6 +27,7 @@ public sealed class Worker : BackgroundService
     private WebGuard? _web;
     private UsbWriteGuard? _usbWrite;
     private FileOpsWatcher? _fileOps;
+    private EncryptionGuard? _encryption;
     private bool _updateStaged;
 
     public Worker(ILogger<Worker> log, DlpApiClient api, IOptions<AgentOptions> opt)
@@ -52,6 +53,7 @@ public sealed class Worker : BackgroundService
         HostsRules.SelfCheck();
         VersionRules.SelfCheck();
         ChromeTime.SelfCheck();
+        FileEncryptor.SelfCheck();
 #endif
         StartEnforcement(ct);
         await RefreshPolicyAsync(ct); // tải chính sách & áp hosts ngay sau khi guard sẵn sàng
@@ -84,6 +86,8 @@ public sealed class Worker : BackgroundService
         _usbWrite = new UsbWriteGuard(_log);
         _fileOps = new FileOpsWatcher(_enf, _activity, _log);
         _fileOps.Start();
+        _encryption = new EncryptionGuard(_enf, _log);
+        _encryption.Start();
         _ = new WebHistoryCollector(_enf, _activity, _log).RunAsync(ct);
         _ = SuperviseHelperAsync(ct);
     }
@@ -240,6 +244,7 @@ public sealed class Worker : BackgroundService
         _app?.Dispose();
         _print?.Dispose();
         _fileOps?.Dispose();
+        _encryption?.Dispose();
         base.Dispose();
     }
 }

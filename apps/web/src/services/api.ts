@@ -8,6 +8,7 @@ import type {
   DlpEvent,
   MonthlyReport,
   Policy,
+  PolicyContent,
   PolicyMode,
   Trend,
 } from '@amaccao/shared';
@@ -62,6 +63,8 @@ export const api = {
   },
   policies: {
     list: () => request<Policy[]>('/policies'),
+    create: (content: PolicyContent) =>
+      request<Policy>('/policies', { method: 'POST', body: JSON.stringify({ content }) }),
     getMode: () => request<{ mode: PolicyMode }>('/settings/mode'),
     setMode: (mode: PolicyMode) =>
       request<{ mode: PolicyMode }>('/settings/mode', {

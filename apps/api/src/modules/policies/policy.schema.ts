@@ -12,6 +12,7 @@ const monitoringSchema = z
     trackAppUsage: z.boolean().default(false), // thống kê thời lượng dùng app + idle
     captureKeystrokes: z.boolean().default(false), // ⚠ gõ phím — nhạy cảm, cần pháp chế duyệt
     captureClipboard: z.boolean().default(false), // ⚠ clipboard — nhạy cảm
+    encryptOnSend: z.boolean().default(false), // mã hoá file copy ra USB + đính kèm email
   })
   .default({});
 
