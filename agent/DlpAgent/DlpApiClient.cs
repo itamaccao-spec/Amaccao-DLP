@@ -76,5 +76,6 @@ public sealed record PolicyContent(
     string[]? BannedExtensions,
     string[]? BlockedApps,
     string[]? AllowedDomains,
+    string[]? BlockedDomains,
     string[]? AllowedPrinters,
     string[]? AllowedUsbSerials);

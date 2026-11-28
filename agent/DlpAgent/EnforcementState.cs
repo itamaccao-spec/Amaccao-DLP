@@ -4,7 +4,7 @@ namespace DlpAgent;
 public sealed class EnforcementState
 {
     private volatile EffectivePolicy _policy =
-        new(0, "block", new PolicyContent(null, null, null, null, null));
+        new(0, "block", new PolicyContent(null, null, null, null, null, null));
 
     public EffectivePolicy Policy => _policy;
     public int Version => _policy.Version;

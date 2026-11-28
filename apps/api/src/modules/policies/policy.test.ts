@@ -19,7 +19,9 @@ const content = {
   bannedExtensions: ['docx', 'pdf'],
   blockedApps: ['zalo.exe'],
   allowedDomains: ['intranet.amaccao.vn'],
+  blockedDomains: ['facebook.com'],
   allowedPrinters: ['HP-Office'],
+  allowedUsbSerials: ['07A1B2C3'],
 };
 const policyRow = { id: 3, content, createdBy: 'it-admin', createdAt: new Date('2026-11-28') };
 

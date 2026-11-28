@@ -22,6 +22,7 @@ public sealed class Worker : BackgroundService
     private UsbGuard? _usb;
     private AppGuard? _app;
     private PrintGuard? _print;
+    private WebGuard? _web;
 
     public Worker(ILogger<Worker> log, DlpApiClient api, IOptions<AgentOptions> opt)
     {
@@ -43,9 +44,10 @@ public sealed class Worker : BackgroundService
         AppRules.SelfCheck();
         AvRules.SelfCheck();
         PrintRules.SelfCheck();
+        HostsRules.SelfCheck();
 #endif
-        await RefreshPolicyAsync(ct);
         StartEnforcement(ct);
+        await RefreshPolicyAsync(ct); // tải chính sách & áp hosts ngay sau khi guard sẵn sàng
 
         var interval = TimeSpan.FromSeconds(Math.Max(10, _opt.HeartbeatSeconds));
         using var timer = new PeriodicTimer(interval);
@@ -66,6 +68,7 @@ public sealed class Worker : BackgroundService
         _app.Start();
         _print = new PrintGuard(_enf, _reporter, _log);
         _print.Start();
+        _web = new WebGuard(_reporter, _log);
         _ = new AvMonitor(_reporter, _log).RunAsync(ct);
     }
 
@@ -76,6 +79,7 @@ public sealed class Worker : BackgroundService
         {
             var p = await _api.GetPolicyAsync(_state.DeviceId!.Value, _state.DeviceKey!, ct);
             _enf.Update(p);
+            _web?.Apply(p, _enf.IsBlocking); // cập nhật danh sách chặn web theo chính sách
             _log.LogInformation("Cập nhật chính sách: version={Ver} mode={Mode}", p.Version, p.Mode);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

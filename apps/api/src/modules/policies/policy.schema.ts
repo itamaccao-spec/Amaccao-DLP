@@ -7,6 +7,7 @@ export const policyContentSchema = z.object({
   bannedExtensions: stringList,
   blockedApps: stringList,
   allowedDomains: stringList,
+  blockedDomains: stringList, // domain agent chặn tại máy (hosts): mạng xã hội, cloud cá nhân...
   allowedPrinters: stringList,
   allowedUsbSerials: stringList, // serial USB được phép (ngoại lệ); còn lại bị chặn
 });

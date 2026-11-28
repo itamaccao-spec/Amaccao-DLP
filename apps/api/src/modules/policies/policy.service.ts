@@ -6,6 +6,7 @@ const EMPTY_CONTENT: PolicyContent = {
   bannedExtensions: [],
   blockedApps: [],
   allowedDomains: [],
+  blockedDomains: [],
   allowedPrinters: [],
   allowedUsbSerials: [],
 };

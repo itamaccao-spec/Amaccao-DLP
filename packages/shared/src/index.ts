@@ -31,7 +31,8 @@ export type PolicyMode = 'block' | 'log_only';
 export interface PolicyContent {
   bannedExtensions: string[]; // đuôi file cấm: docx, pdf, xml...
   blockedApps: string[]; // tên tiến trình bị tắt: zalo.exe...
-  allowedDomains: string[]; // domain được ra Internet (mặc định cấm phần còn lại)
+  allowedDomains: string[]; // domain được ra Internet (allowlist tầng mạng/proxy)
+  blockedDomains: string[]; // domain agent chặn tại máy qua file hosts
   allowedPrinters: string[]; // máy in được phép
   allowedUsbSerials: string[]; // serial USB được phép (ngoại lệ); còn lại bị chặn
 }
