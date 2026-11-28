@@ -51,6 +51,17 @@ export interface Policy {
   createdAt: string;
 }
 
+// DLP: một dòng nhật ký hoạt động thụ động.
+export interface Activity {
+  id: number;
+  deviceId: number;
+  username: string | null;
+  occurredAt: string;
+  type: string;
+  data: Record<string, unknown> | null;
+  createdAt: string;
+}
+
 // DLP: báo cáo theo tháng.
 export interface MonthlyReport {
   month: string;

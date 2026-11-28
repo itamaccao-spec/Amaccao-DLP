@@ -20,7 +20,12 @@ export const maintenanceService = {
 
     const eventCutoff = cutoffDaysAgo(env.EVENT_RETENTION_DAYS);
     const deletedEvents = await maintenanceRepository.deleteEventsBefore(eventCutoff);
+    const deletedActivities = await maintenanceRepository.deleteActivitiesBefore(eventCutoff);
 
-    return { deletedScreenshots: oldShots.length, deletedEvents: deletedEvents.length };
+    return {
+      deletedScreenshots: oldShots.length,
+      deletedEvents: deletedEvents.length,
+      deletedActivities: deletedActivities.length,
+    };
   },
 };

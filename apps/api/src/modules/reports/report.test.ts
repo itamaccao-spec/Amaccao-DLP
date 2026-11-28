@@ -11,6 +11,7 @@ vi.mock('../maintenance/maintenance.repository.js', () => ({
     screenshotsBefore: vi.fn(),
     deleteScreenshotsBefore: vi.fn(),
     deleteEventsBefore: vi.fn(),
+    deleteActivitiesBefore: vi.fn(),
   },
 }));
 vi.mock('node:fs/promises', () => ({ unlink: vi.fn().mockResolvedValue(undefined) }));
@@ -39,6 +40,7 @@ describe('reports + maintenance', () => {
     ] as never);
     vi.mocked(maintenanceRepository.deleteScreenshotsBefore).mockResolvedValue([{ id: 1 }] as never);
     vi.mocked(maintenanceRepository.deleteEventsBefore).mockResolvedValue([{ id: 7 }, { id: 8 }] as never);
+    vi.mocked(maintenanceRepository.deleteActivitiesBefore).mockResolvedValue([{ id: 9 }] as never);
     const res = await request(app).post('/api/v1/maintenance/cleanup');
     expect(res.status).toBe(200);
     expect(res.body.data.deletedScreenshots).toBe(1);

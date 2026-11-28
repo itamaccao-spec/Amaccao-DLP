@@ -66,6 +66,18 @@ export const auditLogs = pgTable('audit_logs', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
+// DLP: nhật ký hoạt động thụ động (log liên tục, khác "sự kiện vi phạm"): thao tác file,
+// lịch sử web, thời lượng app, idle, gõ phím, clipboard... Lượng lớn nên tách bảng riêng.
+export const activities = pgTable('activities', {
+  id: serial('id').primaryKey(),
+  deviceId: integer('device_id').notNull(),
+  username: varchar('username', { length: 150 }),
+  occurredAt: timestamp('occurred_at').notNull(),
+  type: varchar('type', { length: 30 }).notNull(), // file_op|web_history|app_usage|idle|keystroke|clipboard
+  data: jsonb('data').$type<Record<string, unknown>>(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
 // DLP: ảnh màn hình bằng chứng. File nằm trên ổ đĩa server, DB chỉ giữ đường dẫn.
 export const screenshots = pgTable('screenshots', {
   id: serial('id').primaryKey(),

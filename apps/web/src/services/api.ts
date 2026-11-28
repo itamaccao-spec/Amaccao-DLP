@@ -1,5 +1,6 @@
 import type {
   ApiResponse,
+  Activity,
   AuditLog,
   CreateEmployeeInput,
   Employee,
@@ -48,6 +49,10 @@ export const api = {
     list: () => request<DlpEvent[]>('/events'),
     // Ảnh tải trực tiếp (không qua helper JSON); server trả file.
     screenshotUrl: (id: number) => `${BASE}/screenshots/${id}`,
+  },
+  activities: {
+    list: (type?: string) =>
+      request<Activity[]>(`/activities${type ? `?type=${encodeURIComponent(type)}` : ''}`),
   },
   policies: {
     list: () => request<Policy[]>('/policies'),
