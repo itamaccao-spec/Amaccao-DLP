@@ -30,6 +30,8 @@ const envSchema = z.object({
   LIVE_DIR: z.string().default('./data/live'),
   // Nơi lưu bản backup tài liệu nhân viên sửa.
   BACKUP_DIR: z.string().default('./data/backups'),
+  // Thư mục web đã build để máy chủ phục vụ luôn (production). Trống/không tồn tại = bỏ qua (dev).
+  WEB_DIR: z.string().default('./web'),
 });
 
 export const env = envSchema.parse(process.env);

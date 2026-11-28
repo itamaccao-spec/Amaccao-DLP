@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import express from 'express';
 import cors from 'cors';
 import { env } from './config/env.js';
@@ -58,6 +60,19 @@ export function createApp() {
   app.use('/api/v1/audit', requireAdmin, auditRouter);
   app.use('/api/v1/reports', requireAdmin, reportRouter);
   app.use('/api/v1/maintenance', requireAdmin, maintenanceRouter);
+
+  // Production: phục vụ luôn web đã build (SPA) từ cùng tiến trình. Dev thì WEB_DIR không tồn tại -> bỏ qua.
+  const webDir = resolve(env.WEB_DIR);
+  if (existsSync(webDir)) {
+    app.use(express.static(webDir));
+    app.use((req, res, next) => {
+      if (req.method === 'GET' && !req.path.startsWith('/api')) {
+        res.sendFile(resolve(webDir, 'index.html'));
+      } else {
+        next();
+      }
+    });
+  }
 
   app.use(notFound);
   app.use(errorHandler);
