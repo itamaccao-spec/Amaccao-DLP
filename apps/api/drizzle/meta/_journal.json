@@ -8,6 +8,13 @@
       "when": 1795830581893,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795841868259,
+      "tag": "0001_purple_monster_badoon",
+      "breakpoints": true
     }
   ]
 }

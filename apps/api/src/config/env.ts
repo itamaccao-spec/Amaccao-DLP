@@ -6,6 +6,9 @@ const envSchema = z.object({
   API_PORT: z.coerce.number().default(4000),
   DATABASE_URL: z.string().default('postgres://amaccao:amaccao@localhost:5432/amaccao'),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
+  // Agent trình secret này khi đăng ký máy. PHẢI đổi ở production.
+  // shortcut: một secret dùng chung, chưa phải token dùng-một-lần; nâng cấp ở bước 12 của spec DLP.
+  AGENT_ENROLL_SECRET: z.string().default('dev-enroll-secret'),
 });
 
 export const env = envSchema.parse(process.env);

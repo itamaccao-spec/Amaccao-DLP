@@ -9,3 +9,18 @@ export const employees = pgTable('employees', {
   department: varchar('department', { length: 100 }),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+
+// DLP: máy nhân viên đã cài agent. Mỗi máy một khoá riêng (chỉ lưu hash).
+export const devices = pgTable('devices', {
+  id: serial('id').primaryKey(),
+  hostname: varchar('hostname', { length: 150 }).notNull(),
+  adComputer: varchar('ad_computer', { length: 150 }),
+  lastUser: varchar('last_user', { length: 150 }),
+  osVersion: varchar('os_version', { length: 100 }),
+  agentVersion: varchar('agent_version', { length: 50 }),
+  ip: varchar('ip', { length: 45 }),
+  keyHash: varchar('key_hash', { length: 64 }).notNull(),
+  status: varchar('status', { length: 20 }).notNull().default('active'), // active | revoked
+  lastSeenAt: timestamp('last_seen_at'),
+  enrolledAt: timestamp('enrolled_at').defaultNow().notNull(),
+});
