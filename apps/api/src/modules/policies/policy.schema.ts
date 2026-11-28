@@ -23,5 +23,12 @@ export const setModeSchema = z.object({
   updatedBy: z.string().max(150).nullish(),
 });
 
+// Đặt phiên bản agent mới nhất (dạng x.y.z).
+export const setAgentVersionSchema = z.object({
+  version: z
+    .string()
+    .regex(/^\d+\.\d+\.\d+$/, 'Phiên bản phải dạng x.y.z'),
+});
+
 export type CreatePolicyDto = z.infer<typeof createPolicySchema>;
 export type SetModeDto = z.infer<typeof setModeSchema>;

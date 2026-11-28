@@ -34,6 +34,16 @@ export const policyService = {
     return { mode: data.mode };
   },
 
+  // Phiên bản agent mới nhất server muốn các máy chạy (dùng cho tự cập nhật).
+  getAgentVersion(): Promise<string | null> {
+    return policyRepository.getSetting('latest_agent_version');
+  },
+
+  async setAgentVersion(version: string, updatedBy: string | null) {
+    await policyRepository.setSetting('latest_agent_version', version, updatedBy);
+    return { version };
+  },
+
   // Tóm tắt cho heartbeat: phiên bản mới nhất + chế độ hiện tại.
   async getSummary(): Promise<{ policyVersion: number; mode: PolicyMode }> {
     const [latest, mode] = await Promise.all([policyRepository.getLatest(), policyService.getMode()]);

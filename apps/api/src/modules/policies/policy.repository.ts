@@ -24,8 +24,19 @@ export const policyRepository = {
   },
 
   async getMode(): Promise<string | null> {
-    const rows = await db.select().from(settings).where(eq(settings.key, MODE_KEY));
+    return policyRepository.getSetting(MODE_KEY);
+  },
+
+  async getSetting(key: string): Promise<string | null> {
+    const rows = await db.select().from(settings).where(eq(settings.key, key));
     return rows[0]?.value ?? null;
+  },
+
+  async setSetting(key: string, value: string, updatedBy: string | null) {
+    await db
+      .insert(settings)
+      .values({ key, value, updatedBy, updatedAt: new Date() })
+      .onConflictDoUpdate({ target: settings.key, set: { value, updatedBy, updatedAt: new Date() } });
   },
 
   async setMode(value: string, updatedBy: string | null) {

@@ -23,6 +23,7 @@ public sealed class Worker : BackgroundService
     private AppGuard? _app;
     private PrintGuard? _print;
     private WebGuard? _web;
+    private bool _updateStaged;
 
     public Worker(ILogger<Worker> log, DlpApiClient api, IOptions<AgentOptions> opt)
     {
@@ -45,6 +46,7 @@ public sealed class Worker : BackgroundService
         AvRules.SelfCheck();
         PrintRules.SelfCheck();
         HostsRules.SelfCheck();
+        VersionRules.SelfCheck();
 #endif
         StartEnforcement(ct);
         await RefreshPolicyAsync(ct); // tải chính sách & áp hosts ngay sau khi guard sẵn sàng
@@ -88,6 +90,27 @@ public sealed class Worker : BackgroundService
         }
     }
 
+    // Tải gói agent mới về thư mục staging. shortcut: việc thay thế + khởi động lại do watchdog/
+    // trình cài (install-agent.ps1) thực hiện; agent chỉ tải sẵn để giảm thời gian ngừng.
+    private async Task TryStageUpdateAsync(string version, CancellationToken ct)
+    {
+        try
+        {
+            var dir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                "AmaccaoDlp", "update");
+            Directory.CreateDirectory(dir);
+            var dest = Path.Combine(dir, "DlpAgent.zip");
+            await _api.DownloadPackageAsync(_state.DeviceId!.Value, _state.DeviceKey!, dest, ct);
+            _updateStaged = true;
+            _log.LogInformation("Đã tải bản agent {Version} về {Dest}, chờ cài", version, dest);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _log.LogWarning("Tải bản cập nhật lỗi: {Msg}", ex.Message);
+        }
+    }
+
     private async Task EnrollWithRetryAsync(CancellationToken ct)
     {
         while (!ct.IsCancellationRequested)
@@ -128,6 +151,9 @@ public sealed class Worker : BackgroundService
             // Server đổi chính sách hoặc gạt công tắc khẩn cấp -> tải lại.
             if (hb.PolicyVersion != _enf.Version || hb.Mode != _enf.Policy.Mode)
                 await RefreshPolicyAsync(ct);
+            // Có bản agent mới hơn -> tải về chờ cài (chỉ một lần).
+            if (!_updateStaged && VersionRules.IsNewer(hb.LatestAgentVersion, AgentVersion))
+                await TryStageUpdateAsync(hb.LatestAgentVersion!, ct);
         }
         catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
         {

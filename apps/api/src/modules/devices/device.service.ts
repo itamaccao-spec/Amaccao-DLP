@@ -49,8 +49,11 @@ export const deviceService = {
       lastUser: data.lastUser ?? null,
       agentVersion: data.agentVersion ?? null,
     });
-    const summary = await policyService.getSummary();
-    return { ...summary, latestAgentVersion: data.agentVersion ?? null };
+    const [summary, latestAgentVersion] = await Promise.all([
+      policyService.getSummary(),
+      policyService.getAgentVersion(),
+    ]);
+    return { ...summary, latestAgentVersion };
   },
 
   listForAdmin() {

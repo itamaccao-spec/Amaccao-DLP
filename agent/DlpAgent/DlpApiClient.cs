@@ -49,6 +49,15 @@ public sealed class DlpApiClient
         res.EnsureSuccessStatusCode();
     }
 
+    public async Task DownloadPackageAsync(int deviceId, string deviceKey, string destPath, CancellationToken ct)
+    {
+        using var req = Authed(HttpMethod.Get, "/api/v1/agent/download", deviceId, deviceKey, null);
+        var res = await _http.SendAsync(req, ct);
+        res.EnsureSuccessStatusCode();
+        await using var fs = File.Create(destPath);
+        await res.Content.CopyToAsync(fs, ct);
+    }
+
     private static HttpRequestMessage Authed(HttpMethod method, string url, int deviceId, string deviceKey, object? body)
     {
         var req = new HttpRequestMessage(method, url);

@@ -17,6 +17,7 @@ vi.mock('./device.repository.js', () => ({
 vi.mock('../policies/policy.service.js', () => ({
   policyService: {
     getSummary: vi.fn().mockResolvedValue({ policyVersion: 3, mode: 'block' }),
+    getAgentVersion: vi.fn().mockResolvedValue('1.0.0'),
   },
 }));
 

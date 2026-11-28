@@ -24,6 +24,8 @@ const envSchema = z.object({
   // Hạn lưu dữ liệu (pháp chế duyệt). Ảnh màn hình 90 ngày, sự kiện 12 tháng.
   SCREENSHOT_RETENTION_DAYS: z.coerce.number().default(90),
   EVENT_RETENTION_DAYS: z.coerce.number().default(365),
+  // Gói agent để máy tự tải khi cập nhật (tạo bằng agent/publish.ps1).
+  AGENT_PACKAGE_PATH: z.string().default('./data/agent/DlpAgent.zip'),
 });
 
 export const env = envSchema.parse(process.env);

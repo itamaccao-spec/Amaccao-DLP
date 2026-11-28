@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { ok, created } from '../../utils/response.js';
 import { auditService } from '../audit/audit.service.js';
 import { policyService } from './policy.service.js';
-import { createPolicySchema, setModeSchema } from './policy.schema.js';
+import { createPolicySchema, setModeSchema, setAgentVersionSchema } from './policy.schema.js';
 
 export const policyController = {
   // Agent tải chính sách hiệu lực
@@ -30,6 +30,17 @@ export const policyController = {
     const data = setModeSchema.parse(req.body);
     const result = await policyService.setMode(data);
     await auditService.record(res.locals.admin, 'settings.mode', null, { mode: data.mode });
+    ok(res, result);
+  },
+
+  async getAgentVersion(_req: Request, res: Response) {
+    ok(res, { version: await policyService.getAgentVersion() });
+  },
+
+  async setAgentVersion(req: Request, res: Response) {
+    const version = setAgentVersionSchema.parse(req.body).version;
+    const result = await policyService.setAgentVersion(version, res.locals.admin);
+    await auditService.record(res.locals.admin, 'settings.agentVersion', null, { version });
     ok(res, result);
   },
 };

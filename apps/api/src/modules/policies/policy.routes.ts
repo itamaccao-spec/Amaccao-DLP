@@ -11,7 +11,9 @@ export const policyRouter = Router();
 policyRouter.get('/', asyncHandler(c.list));
 policyRouter.post('/', asyncHandler(c.create));
 
-// Công tắc khẩn cấp: /api/v1/settings/mode
+// Công tắc khẩn cấp + phiên bản agent mới nhất: /api/v1/settings/*
 export const settingsRouter = Router();
 settingsRouter.get('/mode', asyncHandler(c.getMode));
 settingsRouter.put('/mode', asyncHandler(c.setMode));
+settingsRouter.get('/agent-version', asyncHandler(c.getAgentVersion));
+settingsRouter.put('/agent-version', asyncHandler(c.setAgentVersion));
