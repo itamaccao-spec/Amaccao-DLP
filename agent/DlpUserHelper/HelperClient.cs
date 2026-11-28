@@ -1,0 +1,79 @@
+using System.Net.Http.Json;
+using System.Text.Json;
+
+namespace DlpUserHelper;
+
+public sealed record Identity(int DeviceId, string DeviceKey);
+public sealed record MonFlags(bool TrackAppUsage, bool CaptureClipboard, bool CaptureKeystrokes);
+
+// Client tối giản cho helper: đọc danh tính máy từ ProgramData, tải cờ giám sát, gửi hoạt động.
+public sealed class HelperClient
+{
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNameCaseInsensitive = true,
+    };
+
+    private readonly HttpClient _http;
+
+    public HelperClient(Identity id, string serverUrl)
+    {
+        _http = new HttpClient { BaseAddress = new Uri(serverUrl) };
+        _http.DefaultRequestHeaders.Authorization = new("Bearer", $"{id.DeviceId}.{id.DeviceKey}");
+    }
+
+    public static Identity? LoadIdentity()
+    {
+        try
+        {
+            var path = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                "AmaccaoDlp", "agent.json");
+            var id = JsonSerializer.Deserialize<Identity>(File.ReadAllText(path), Json);
+            return id is { DeviceId: > 0 } && !string.IsNullOrEmpty(id.DeviceKey) ? id : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    // Đọc ServerUrl từ appsettings.json cạnh file chạy (installer đặt cùng thư mục service).
+    public static string LoadServerUrl()
+    {
+        try
+        {
+            var path = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            if (doc.RootElement.TryGetProperty("Agent", out var agent) &&
+                agent.TryGetProperty("ServerUrl", out var url))
+                return url.GetString() ?? "http://localhost:4100";
+        }
+        catch
+        {
+            // dùng mặc định
+        }
+        return "http://localhost:4100";
+    }
+
+    public async Task<MonFlags> GetMonitoringAsync(CancellationToken ct)
+    {
+        var res = await _http.GetAsync("/api/v1/agent/policy", ct);
+        res.EnsureSuccessStatusCode();
+        var body = await res.Content.ReadFromJsonAsync<ApiResponse<PolicyData>>(Json, ct);
+        var m = body?.Data?.Content?.Monitoring;
+        return new MonFlags(m?.TrackAppUsage ?? false, m?.CaptureClipboard ?? false, m?.CaptureKeystrokes ?? false);
+    }
+
+    public async Task PostActivitiesAsync(object body, CancellationToken ct)
+    {
+        var res = await _http.PostAsJsonAsync("/api/v1/agent/activities", body, Json, ct);
+        res.EnsureSuccessStatusCode();
+    }
+
+    private sealed record ApiResponse<T>(bool Success, T? Data);
+    private sealed record PolicyData(ContentData? Content);
+    private sealed record ContentData(MonData? Monitoring);
+    private sealed record MonData(bool TrackAppUsage, bool CaptureClipboard, bool CaptureKeystrokes);
+}

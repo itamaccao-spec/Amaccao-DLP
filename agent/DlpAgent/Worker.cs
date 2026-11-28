@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
@@ -84,6 +85,26 @@ public sealed class Worker : BackgroundService
         _fileOps = new FileOpsWatcher(_enf, _activity, _log);
         _fileOps.Start();
         _ = new WebHistoryCollector(_enf, _activity, _log).RunAsync(ct);
+        _ = SuperviseHelperAsync(ct);
+    }
+
+    // Đảm bảo helper (DlpUserHelper) luôn chạy trong phiên user; phóng lại nếu chưa có.
+    private async Task SuperviseHelperAsync(CancellationToken ct)
+    {
+        var exe = Path.Combine(AppContext.BaseDirectory, "DlpUserHelper.exe");
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(30));
+        do
+        {
+            try
+            {
+                if (File.Exists(exe) && Process.GetProcessesByName("DlpUserHelper").Length == 0)
+                    SessionLauncher.Launch(exe, _log);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _log.LogWarning("Giám sát helper lỗi: {Msg}", ex.Message);
+            }
+        } while (await WaitQuietlyAsync(timer, ct));
     }
 
     // Tải chính sách hiệu lực. Gọi lúc khởi động và mỗi khi heartbeat báo version/mode đổi.

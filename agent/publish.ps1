@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 if (Test-Path $OutDir) { Remove-Item $OutDir -Recurse -Force }
 New-Item -ItemType Directory -Path $OutDir | Out-Null
 
-foreach ($proj in @('DlpAgent', 'DlpWatchdog')) {
+foreach ($proj in @('DlpAgent', 'DlpWatchdog', 'DlpUserHelper')) {
   Write-Host "Publish $proj..."
   dotnet publish "$PSScriptRoot\$proj\$proj.csproj" -c Release -r $Runtime `
     --self-contained true -p:PublishSingleFile=true -o "$OutDir\$proj"
@@ -17,7 +17,7 @@ foreach ($proj in @('DlpAgent', 'DlpWatchdog')) {
 
 $zip = "$OutDir\DlpAgent.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path "$OutDir\DlpAgent\*", "$OutDir\DlpWatchdog\*" -DestinationPath $zip
+Compress-Archive -Path "$OutDir\DlpAgent\*", "$OutDir\DlpWatchdog\*", "$OutDir\DlpUserHelper\*" -DestinationPath $zip
 Write-Host "Đã tạo $zip"
 Write-Host "Ký số (EV code signing) gói này trước khi phát hành để AV không chặn:"
 Write-Host "  signtool sign /fd SHA256 /a /tr http://timestamp.digicert.com /td SHA256 `"$zip`""
