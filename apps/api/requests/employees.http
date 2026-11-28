@@ -1,5 +1,5 @@
 # Mở file này trong VSCode (extension REST Client) rồi bấm "Send Request"
-@base = http://localhost:4000/api/v1
+@base = http://localhost:4100/api/v1
 
 ### Kiểm tra API sống
 GET {{base}}/health
