@@ -17,3 +17,6 @@ apps/api/data/
 
 # mail-relay: định danh runtime
 services/mail-relay/data/
+
+# Dữ liệu runtime/build ở gốc (ảnh, backup, gói agent) — không commit
+/data/

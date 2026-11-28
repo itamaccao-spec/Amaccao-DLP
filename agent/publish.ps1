@@ -17,7 +17,10 @@ foreach ($proj in @('DlpAgent', 'DlpWatchdog', 'DlpUserHelper')) {
 
 $zip = "$OutDir\DlpAgent.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path "$OutDir\DlpAgent\*", "$OutDir\DlpWatchdog\*", "$OutDir\DlpUserHelper\*" -DestinationPath $zip
+Compress-Archive -Path `
+  "$OutDir\DlpAgent\*", "$OutDir\DlpWatchdog\*", "$OutDir\DlpUserHelper\*", `
+  "$PSScriptRoot\install-agent.ps1", "$PSScriptRoot\uninstall-agent.ps1" `
+  -DestinationPath $zip
 Write-Host "Đã tạo $zip"
 Write-Host "Ký số (EV code signing) gói này trước khi phát hành để AV không chặn:"
 Write-Host "  signtool sign /fd SHA256 /a /tr http://timestamp.digicert.com /td SHA256 `"$zip`""

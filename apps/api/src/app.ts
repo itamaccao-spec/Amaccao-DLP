@@ -22,6 +22,7 @@ import { agentCommandRouter, commandRouter } from './modules/commands/command.ro
 import { agentInventoryRouter, inventoryRouter } from './modules/inventory/inventory.routes.js';
 import { agentBackupRouter, backupRouter } from './modules/backup/backup.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
+import { downloadRouter } from './modules/download/download.routes.js';
 import { auditRouter } from './modules/audit/audit.routes.js';
 import { reportRouter } from './modules/reports/report.routes.js';
 import { maintenanceRouter } from './modules/maintenance/maintenance.routes.js';
@@ -36,6 +37,7 @@ export function createApp() {
   // Công khai: health, đăng nhập quản trị
   app.use('/api/v1/health', healthRouter);
   app.use('/api/v1/auth', authRouter);
+  app.use('/download', downloadRouter); // tải gói agent công khai (có khoá) cho máy ở xa
 
   // Agent dùng xác thực riêng (Bearer <deviceId>.<key>)
   app.use('/api/v1/agent', agentRouter);
