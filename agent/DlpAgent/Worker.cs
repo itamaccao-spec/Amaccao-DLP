@@ -50,6 +50,7 @@ public sealed class Worker : BackgroundService
         PrintRules.SelfCheck();
         HostsRules.SelfCheck();
         VersionRules.SelfCheck();
+        ChromeTime.SelfCheck();
 #endif
         StartEnforcement(ct);
         await RefreshPolicyAsync(ct); // tải chính sách & áp hosts ngay sau khi guard sẵn sàng
@@ -82,6 +83,7 @@ public sealed class Worker : BackgroundService
         _usbWrite = new UsbWriteGuard(_log);
         _fileOps = new FileOpsWatcher(_enf, _activity, _log);
         _fileOps.Start();
+        _ = new WebHistoryCollector(_enf, _activity, _log).RunAsync(ct);
     }
 
     // Tải chính sách hiệu lực. Gọi lúc khởi động và mỗi khi heartbeat báo version/mode đổi.
