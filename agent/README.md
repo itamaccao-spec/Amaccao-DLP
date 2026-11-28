@@ -9,7 +9,7 @@ Viết bằng C# .NET 8. Hai service:
 
 ## Chạy thử khi dev (không cần cài service)
 
-Cần server API chạy ở `http://localhost:4000` (`npm run dev` ở gốc repo).
+Cần server API chạy ở `http://localhost:4100` (`npm run dev` ở gốc repo).
 
 ```powershell
 cd agent/DlpAgent

@@ -6,6 +6,6 @@ export default defineConfig({
   server: {
     port: 5173,
     // Gọi /api từ frontend sẽ được chuyển sang backend, khỏi lo CORS khi dev
-    proxy: { '/api': 'http://localhost:4000' },
+    proxy: { '/api': 'http://localhost:4100' },
   },
 });
