@@ -179,7 +179,13 @@ public sealed class Worker : BackgroundService
         if (!_state.IsEnrolled) return;
         try
         {
-            var body = new { ip = PrimaryIpv4(), lastUser = Environment.UserName, agentVersion = AgentVersion };
+            var body = new
+            {
+                ip = PrimaryIpv4(),
+                lastUser = Environment.UserName,
+                agentVersion = AgentVersion,
+                hostname = Environment.MachineName, // cập nhật khi máy đổi tên
+            };
             var hb = await _api.HeartbeatAsync(_state.DeviceId!.Value, _state.DeviceKey!, body, ct);
             _log.LogInformation("Heartbeat OK: mode={Mode} policyVersion={Ver}", hb.Mode, hb.PolicyVersion);
             // Server đổi chính sách hoặc gạt công tắc khẩn cấp -> tải lại.

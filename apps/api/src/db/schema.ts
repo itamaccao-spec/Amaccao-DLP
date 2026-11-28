@@ -20,6 +20,8 @@ export const devices = pgTable('devices', {
   osVersion: varchar('os_version', { length: 100 }),
   agentVersion: varchar('agent_version', { length: 50 }),
   ip: varchar('ip', { length: 45 }),
+  department: varchar('department', { length: 100 }), // phòng/ban
+  company: varchar('company', { length: 100 }), // công ty/chi nhánh
   keyHash: varchar('key_hash', { length: 64 }).notNull(),
   status: varchar('status', { length: 20 }).notNull().default('active'), // active | revoked
   lastSeenAt: timestamp('last_seen_at'),

@@ -14,5 +14,6 @@ agentRouter.post('/live-frame', requireAgent, raw({ type: 'image/jpeg', limit: '
 // Web quản trị gọi: /api/v1/devices
 export const deviceRouter = Router();
 deviceRouter.get('/', asyncHandler(c.list));
+deviceRouter.put('/:id', asyncHandler(c.update));
 deviceRouter.post('/:id/live', asyncHandler(c.requestLive));
 deviceRouter.get('/:id/frame', asyncHandler(c.getFrame));

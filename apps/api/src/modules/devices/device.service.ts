@@ -6,7 +6,7 @@ import { AppError } from '../../utils/app-error.js';
 import { deviceRepository } from './device.repository.js';
 import { policyService } from '../policies/policy.service.js';
 import { policyRepository } from '../policies/policy.repository.js';
-import type { EnrollDto, HeartbeatDto } from './device.schema.js';
+import type { EnrollDto, HeartbeatDto, UpdateDeviceDto } from './device.schema.js';
 
 function sha256(value: string) {
   return createHash('sha256').update(value).digest('hex');
@@ -51,6 +51,8 @@ export const deviceService = {
       ip: data.ip ?? null,
       lastUser: data.lastUser ?? null,
       agentVersion: data.agentVersion ?? null,
+      // Cập nhật tên máy khi đổi (danh tính vẫn là deviceId, không phụ thuộc tên).
+      ...(data.hostname ? { hostname: data.hostname } : {}),
     });
     const [summary, latestAgentVersion] = await Promise.all([
       policyService.getSummary(),
@@ -61,6 +63,16 @@ export const deviceService = {
 
   listForAdmin() {
     return deviceRepository.findAllForAdmin();
+  },
+
+  // Admin phân nhóm máy vào phòng/ban/công ty.
+  async update(id: number, data: UpdateDeviceDto) {
+    const row = await deviceRepository.update(id, {
+      department: data.department ?? null,
+      company: data.company ?? null,
+    });
+    if (!row) throw new AppError(404, 'Không tìm thấy máy');
+    return row;
   },
 
   // "Xem màn hình trực tiếp" (near-live bằng polling): admin bật -> helper chụp liên tục trong 30s.

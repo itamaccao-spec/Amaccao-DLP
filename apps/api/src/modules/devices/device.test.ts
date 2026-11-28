@@ -36,6 +36,8 @@ const device = {
   osVersion: 'Windows 11',
   agentVersion: '1.0.0',
   ip: null,
+  department: null,
+  company: null,
   keyHash: sha256(KEY),
   status: 'active',
   lastSeenAt: null,

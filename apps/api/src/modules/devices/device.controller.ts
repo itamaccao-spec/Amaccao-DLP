@@ -6,7 +6,8 @@ import { AppError } from '../../utils/app-error.js';
 import { env } from '../../config/env.js';
 import { deviceService } from './device.service.js';
 import { parseAgentAuth } from './agent-auth.js';
-import { enrollSchema, heartbeatSchema } from './device.schema.js';
+import { auditService } from '../audit/audit.service.js';
+import { enrollSchema, heartbeatSchema, updateDeviceSchema } from './device.schema.js';
 
 export const deviceController = {
   // Agent
@@ -46,6 +47,19 @@ export const deviceController = {
   // Web quản trị
   async list(_req: Request, res: Response) {
     ok(res, await deviceService.listForAdmin());
+  },
+
+  // Admin phân nhóm máy vào phòng/ban/công ty.
+  async update(req: Request, res: Response) {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) throw new AppError(400, 'id máy không hợp lệ');
+    const data = updateDeviceSchema.parse(req.body);
+    const row = await deviceService.update(id, data);
+    await auditService.record(res.locals.admin, 'device.update', `device#${id}`, {
+      department: data.department ?? null,
+      company: data.company ?? null,
+    });
+    ok(res, row);
   },
 
   // Admin bật xem màn hình trực tiếp cho một máy.

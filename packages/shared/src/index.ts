@@ -123,6 +123,8 @@ export interface Device {
   osVersion: string | null;
   agentVersion: string | null;
   ip: string | null;
+  department: string | null; // phòng/ban
+  company: string | null; // công ty/chi nhánh
   status: string; // 'active' | 'revoked'
   lastSeenAt: string | null;
   enrolledAt: string;

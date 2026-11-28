@@ -28,6 +28,8 @@ export const deviceRepository = {
         osVersion: devices.osVersion,
         agentVersion: devices.agentVersion,
         ip: devices.ip,
+        department: devices.department,
+        company: devices.company,
         status: devices.status,
         lastSeenAt: devices.lastSeenAt,
         enrolledAt: devices.enrolledAt,
@@ -36,12 +38,20 @@ export const deviceRepository = {
       .orderBy(desc(devices.enrolledAt));
   },
 
-  async touch(id: number, data: Partial<Pick<NewDevice, 'ip' | 'lastUser' | 'agentVersion'>>) {
+  async touch(
+    id: number,
+    data: Partial<Pick<NewDevice, 'ip' | 'lastUser' | 'agentVersion' | 'hostname'>>,
+  ) {
     const rows = await db
       .update(devices)
       .set({ ...data, lastSeenAt: new Date() })
       .where(eq(devices.id, id))
       .returning();
+    return rows[0] ?? null;
+  },
+
+  async update(id: number, data: Partial<Pick<NewDevice, 'department' | 'company'>>) {
+    const rows = await db.update(devices).set(data).where(eq(devices.id, id)).returning();
     return rows[0] ?? null;
   },
 };
