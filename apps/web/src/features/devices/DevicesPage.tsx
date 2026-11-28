@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
+import { LiveView } from './LiveView';
 import { useDevices, isOnline } from './useDevices';
 
 function formatTime(value: string | null): string {
@@ -9,10 +11,13 @@ function formatTime(value: string | null): string {
 
 export function DevicesPage() {
   const { items, loading, error, reload } = useDevices();
+  const [live, setLive] = useState<{ id: number; hostname: string } | null>(null);
   const onlineCount = items.filter((d) => isOnline(d.lastSeenAt)).length;
 
   return (
-    <Card title={`Máy tính (${onlineCount}/${items.length} online)`}>
+    <>
+      {live && <LiveView deviceId={live.id} hostname={live.hostname} onClose={() => setLive(null)} />}
+      <Card title={`Máy tính (${onlineCount}/${items.length} online)`}>
       <div className="form-row">
         <Button variant="ghost" onClick={reload} disabled={loading}>
           {loading ? 'Đang tải...' : 'Làm mới'}
@@ -31,6 +36,7 @@ export function DevicesPage() {
               <th>Agent</th>
               <th>IP</th>
               <th>Lần cuối online</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -46,12 +52,18 @@ export function DevicesPage() {
                   <td>{d.agentVersion ?? '—'}</td>
                   <td>{d.ip ?? '—'}</td>
                   <td>{formatTime(d.lastSeenAt)}</td>
+                  <td>
+                    <Button variant="ghost" onClick={() => setLive({ id: d.id, hostname: d.hostname })}>
+                      Xem màn hình
+                    </Button>
+                  </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       )}
-    </Card>
+      </Card>
+    </>
   );
 }

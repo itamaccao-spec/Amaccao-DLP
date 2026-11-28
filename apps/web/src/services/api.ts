@@ -45,6 +45,9 @@ export const api = {
   },
   devices: {
     list: () => request<Device[]>('/devices'),
+    requestLive: (id: number) => request<{ until: number }>(`/devices/${id}/live`, { method: 'POST' }),
+    // Khung hình mới nhất. shortcut: <img> không gửi được token; production cần token qua cookie/param.
+    frameUrl: (id: number) => `${BASE}/devices/${id}/frame`,
   },
   events: {
     list: () => request<DlpEvent[]>('/events'),

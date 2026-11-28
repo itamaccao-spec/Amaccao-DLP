@@ -1,8 +1,11 @@
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import { env } from '../../config/env.js';
 import { AppError } from '../../utils/app-error.js';
 import { deviceRepository } from './device.repository.js';
 import { policyService } from '../policies/policy.service.js';
+import { policyRepository } from '../policies/policy.repository.js';
 import type { EnrollDto, HeartbeatDto } from './device.schema.js';
 
 function sha256(value: string) {
@@ -58,5 +61,26 @@ export const deviceService = {
 
   listForAdmin() {
     return deviceRepository.findAllForAdmin();
+  },
+
+  // "Xem màn hình trực tiếp" (near-live bằng polling): admin bật -> helper chụp liên tục trong 30s.
+  async requestLive(deviceId: number) {
+    const until = Date.now() + 30_000;
+    await policyRepository.setSetting(`live_until_${deviceId}`, String(until), null);
+    return { until };
+  },
+
+  async isLiveRequested(deviceId: number): Promise<boolean> {
+    const raw = await policyRepository.getSetting(`live_until_${deviceId}`);
+    return raw !== null && Number(raw) > Date.now();
+  },
+
+  async saveFrame(deviceId: number, buf: Buffer) {
+    await mkdir(env.LIVE_DIR, { recursive: true });
+    await writeFile(join(env.LIVE_DIR, `${deviceId}.jpg`), buf);
+  },
+
+  framePath(deviceId: number) {
+    return resolve(join(env.LIVE_DIR, `${deviceId}.jpg`));
   },
 };

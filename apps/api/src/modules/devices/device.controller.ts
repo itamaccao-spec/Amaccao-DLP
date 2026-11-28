@@ -28,8 +28,39 @@ export const deviceController = {
     res.download(path);
   },
 
+  // Agent hỏi có lệnh gì không (dùng cho xem màn hình trực tiếp).
+  async commands(_req: Request, res: Response) {
+    const deviceId = res.locals.deviceId as number;
+    ok(res, { captureNow: await deviceService.isLiveRequested(deviceId) });
+  },
+
+  // Agent gửi một khung hình (ảnh JPEG thô).
+  async liveFrame(req: Request, res: Response) {
+    const deviceId = res.locals.deviceId as number;
+    const buf = req.body as Buffer;
+    if (!Buffer.isBuffer(buf) || buf.length === 0) throw new AppError(400, 'Khung hình rỗng');
+    await deviceService.saveFrame(deviceId, buf);
+    ok(res, { received: buf.length });
+  },
+
   // Web quản trị
   async list(_req: Request, res: Response) {
     ok(res, await deviceService.listForAdmin());
+  },
+
+  // Admin bật xem màn hình trực tiếp cho một máy.
+  async requestLive(req: Request, res: Response) {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) throw new AppError(400, 'id máy không hợp lệ');
+    ok(res, await deviceService.requestLive(id));
+  },
+
+  // Admin lấy khung hình mới nhất của một máy.
+  async getFrame(req: Request, res: Response) {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) throw new AppError(400, 'id máy không hợp lệ');
+    const path = deviceService.framePath(id);
+    if (!existsSync(path)) throw new AppError(404, 'Chưa có khung hình');
+    res.sendFile(path);
   },
 };

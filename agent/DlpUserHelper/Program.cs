@@ -20,6 +20,7 @@ internal static class Program
         new IdleCollector(policy, reporter).Start();
         new ClipboardCollector(policy, reporter).Start();
         new KeystrokeCollector(policy, reporter).Install();
+        _ = new LiveCapturer(client).RunAsync(CancellationToken.None);
 
         Application.Run(); // message pump cho hook bàn phím + timer clipboard
     }

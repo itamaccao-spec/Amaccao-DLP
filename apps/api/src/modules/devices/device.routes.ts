@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, raw } from 'express';
 import { asyncHandler } from '../../utils/async-handler.js';
 import { requireAgent } from './agent-auth.js';
 import { deviceController as c } from './device.controller.js';
@@ -8,8 +8,11 @@ export const agentRouter = Router();
 agentRouter.post('/enroll', asyncHandler(c.enroll));
 agentRouter.post('/heartbeat', asyncHandler(c.heartbeat));
 agentRouter.get('/download', requireAgent, asyncHandler(c.download));
+agentRouter.get('/commands', requireAgent, asyncHandler(c.commands));
+agentRouter.post('/live-frame', requireAgent, raw({ type: 'image/jpeg', limit: '5mb' }), asyncHandler(c.liveFrame));
 
 // Web quản trị gọi: /api/v1/devices
-// shortcut: chưa có đăng nhập AD/LDAP, mở cho tới bước 10 của spec DLP.
 export const deviceRouter = Router();
 deviceRouter.get('/', asyncHandler(c.list));
+deviceRouter.post('/:id/live', asyncHandler(c.requestLive));
+deviceRouter.get('/:id/frame', asyncHandler(c.getFrame));

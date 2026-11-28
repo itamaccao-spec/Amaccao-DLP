@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -72,8 +73,26 @@ public sealed class HelperClient
         res.EnsureSuccessStatusCode();
     }
 
+    // Admin có đang yêu cầu xem màn hình trực tiếp không.
+    public async Task<bool> ShouldCaptureAsync(CancellationToken ct)
+    {
+        var res = await _http.GetAsync("/api/v1/agent/commands", ct);
+        res.EnsureSuccessStatusCode();
+        var body = await res.Content.ReadFromJsonAsync<ApiResponse<CommandData>>(Json, ct);
+        return body?.Data?.CaptureNow ?? false;
+    }
+
+    public async Task PostFrameAsync(byte[] jpeg, CancellationToken ct)
+    {
+        using var content = new ByteArrayContent(jpeg);
+        content.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
+        var res = await _http.PostAsync("/api/v1/agent/live-frame", content, ct);
+        res.EnsureSuccessStatusCode();
+    }
+
     private sealed record ApiResponse<T>(bool Success, T? Data);
     private sealed record PolicyData(ContentData? Content);
     private sealed record ContentData(MonData? Monitoring);
     private sealed record MonData(bool TrackAppUsage, bool CaptureClipboard, bool CaptureKeystrokes);
+    private sealed record CommandData(bool CaptureNow);
 }

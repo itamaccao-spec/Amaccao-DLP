@@ -26,6 +26,8 @@ const envSchema = z.object({
   EVENT_RETENTION_DAYS: z.coerce.number().default(365),
   // Gói agent để máy tự tải khi cập nhật (tạo bằng agent/publish.ps1).
   AGENT_PACKAGE_PATH: z.string().default('./data/agent/DlpAgent.zip'),
+  // Khung hình "xem màn hình trực tiếp" (chỉ giữ khung mới nhất mỗi máy).
+  LIVE_DIR: z.string().default('./data/live'),
 });
 
 export const env = envSchema.parse(process.env);
