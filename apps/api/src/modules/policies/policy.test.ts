@@ -24,6 +24,14 @@ const content = {
   blockedDomains: ['facebook.com'],
   allowedPrinters: ['HP-Office'],
   allowedUsbSerials: ['07A1B2C3'],
+  monitoring: {
+    blockUsbWrite: false,
+    logFileOps: true,
+    logWebHistory: true,
+    trackAppUsage: true,
+    captureKeystrokes: false,
+    captureClipboard: false,
+  },
 };
 const policyRow = { id: 3, content, createdBy: 'it-admin', createdAt: new Date('2026-11-28') };
 

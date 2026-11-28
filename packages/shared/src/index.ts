@@ -35,6 +35,17 @@ export interface PolicyContent {
   blockedDomains: string[]; // domain agent chặn tại máy qua file hosts
   allowedPrinters: string[]; // máy in được phép
   allowedUsbSerials: string[]; // serial USB được phép (ngoại lệ); còn lại bị chặn
+  monitoring: MonitoringFlags;
+}
+
+// DLP: cờ bật/tắt tính năng giám sát thụ động. Loại nhạy cảm mặc định tắt.
+export interface MonitoringFlags {
+  blockUsbWrite: boolean;
+  logFileOps: boolean;
+  logWebHistory: boolean;
+  trackAppUsage: boolean;
+  captureKeystrokes: boolean;
+  captureClipboard: boolean;
 }
 
 // DLP: chính sách hiệu lực agent tải về.

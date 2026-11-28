@@ -9,6 +9,14 @@ const EMPTY_CONTENT: PolicyContent = {
   blockedDomains: [],
   allowedPrinters: [],
   allowedUsbSerials: [],
+  monitoring: {
+    blockUsbWrite: false,
+    logFileOps: false,
+    logWebHistory: false,
+    trackAppUsage: false,
+    captureKeystrokes: false,
+    captureClipboard: false,
+  },
 };
 
 // Mặc định khi chưa đặt: chế độ chặn (an toàn), không có chính sách nào → version 0.

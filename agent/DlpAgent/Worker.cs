@@ -19,10 +19,13 @@ public sealed class Worker : BackgroundService
     private readonly AgentState _state;
     private readonly EnforcementState _enf = new();
     private EventReporter? _reporter;
+    private ActivityReporter? _activity;
     private UsbGuard? _usb;
     private AppGuard? _app;
     private PrintGuard? _print;
     private WebGuard? _web;
+    private UsbWriteGuard? _usbWrite;
+    private FileOpsWatcher? _fileOps;
     private bool _updateStaged;
 
     public Worker(ILogger<Worker> log, DlpApiClient api, IOptions<AgentOptions> opt)
@@ -72,6 +75,13 @@ public sealed class Worker : BackgroundService
         _print.Start();
         _web = new WebGuard(_reporter, _log);
         _ = new AvMonitor(_reporter, _log).RunAsync(ct);
+
+        // Giám sát thụ động (nhật ký hoạt động)
+        _activity = new ActivityReporter(_api, _state.DeviceId!.Value, _state.DeviceKey!, _log);
+        _ = _activity.FlushLoopAsync(ct);
+        _usbWrite = new UsbWriteGuard(_log);
+        _fileOps = new FileOpsWatcher(_enf, _activity, _log);
+        _fileOps.Start();
     }
 
     // Tải chính sách hiệu lực. Gọi lúc khởi động và mỗi khi heartbeat báo version/mode đổi.
@@ -82,6 +92,7 @@ public sealed class Worker : BackgroundService
             var p = await _api.GetPolicyAsync(_state.DeviceId!.Value, _state.DeviceKey!, ct);
             _enf.Update(p);
             _web?.Apply(p, _enf.IsBlocking); // cập nhật danh sách chặn web theo chính sách
+            _usbWrite?.Apply(_enf.Mon.BlockUsbWrite); // cấm/cho ghi USB theo chính sách
             _log.LogInformation("Cập nhật chính sách: version={Ver} mode={Mode}", p.Version, p.Mode);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -199,6 +210,7 @@ public sealed class Worker : BackgroundService
         _usb?.Dispose();
         _app?.Dispose();
         _print?.Dispose();
+        _fileOps?.Dispose();
         base.Dispose();
     }
 }

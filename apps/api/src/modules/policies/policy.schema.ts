@@ -3,6 +3,18 @@ import { z } from 'zod';
 const stringList = z.array(z.string().trim().min(1)).default([]);
 
 // Nội dung một chính sách mới. Tất cả danh sách mặc định rỗng.
+// Cờ bật/tắt các tính năng giám sát. Loại nhạy cảm (gõ phím, clipboard) mặc định TẮT.
+const monitoringSchema = z
+  .object({
+    blockUsbWrite: z.boolean().default(false), // cấm copy ra USB (USB chỉ đọc)
+    logFileOps: z.boolean().default(false), // ghi thao tác file trên ổ rời
+    logWebHistory: z.boolean().default(false), // thu lịch sử trình duyệt
+    trackAppUsage: z.boolean().default(false), // thống kê thời lượng dùng app + idle
+    captureKeystrokes: z.boolean().default(false), // ⚠ gõ phím — nhạy cảm, cần pháp chế duyệt
+    captureClipboard: z.boolean().default(false), // ⚠ clipboard — nhạy cảm
+  })
+  .default({});
+
 export const policyContentSchema = z.object({
   bannedExtensions: stringList,
   blockedApps: stringList,
@@ -10,6 +22,7 @@ export const policyContentSchema = z.object({
   blockedDomains: stringList, // domain agent chặn tại máy (hosts): mạng xã hội, cloud cá nhân...
   allowedPrinters: stringList,
   allowedUsbSerials: stringList, // serial USB được phép (ngoại lệ); còn lại bị chặn
+  monitoring: monitoringSchema,
 });
 
 export const createPolicySchema = z.object({
