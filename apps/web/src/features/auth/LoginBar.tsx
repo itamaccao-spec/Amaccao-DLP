@@ -35,7 +35,7 @@ export function LoginBar() {
   }
 
   return (
-    <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>
+    <span className="loginbar">
       <input placeholder="Tài khoản" value={user} onChange={(e) => setUser(e.target.value)} />
       <input
         type="password"
