@@ -24,6 +24,31 @@ export interface Employee {
 export type CreateEmployeeInput = Pick<Employee, 'code' | 'fullName'> &
   Partial<Pick<Employee, 'email' | 'department'>>;
 
+// DLP: chế độ áp dụng chính sách. log_only = công tắc khẩn cấp, chỉ ghi không chặn.
+export type PolicyMode = 'block' | 'log_only';
+
+// DLP: nội dung một phiên bản chính sách (các danh sách agent dùng để chặn).
+export interface PolicyContent {
+  bannedExtensions: string[]; // đuôi file cấm: docx, pdf, xml...
+  blockedApps: string[]; // tên tiến trình bị tắt: zalo.exe...
+  allowedDomains: string[]; // domain được ra Internet (mặc định cấm phần còn lại)
+  allowedPrinters: string[]; // máy in được phép
+}
+
+// DLP: chính sách hiệu lực agent tải về.
+export interface EffectivePolicy {
+  version: number;
+  mode: PolicyMode;
+  content: PolicyContent;
+}
+
+export interface Policy {
+  id: number;
+  content: PolicyContent;
+  createdBy: string | null;
+  createdAt: string;
+}
+
 // DLP: máy nhân viên đã cài agent (bản web quản trị thấy, không có keyHash).
 export interface Device {
   id: number;

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { EmployeesPage } from './features/employees/EmployeesPage';
 import { DevicesPage } from './features/devices/DevicesPage';
+import { PolicyPage } from './features/policy/PolicyPage';
 
-type Tab = 'devices' | 'employees';
+type Tab = 'devices' | 'policy' | 'employees';
 
 export function App() {
   const [tab, setTab] = useState<Tab>('devices');
@@ -24,6 +25,16 @@ export function App() {
           </a>
           <a
             href="#"
+            className={tab === 'policy' ? 'active' : ''}
+            onClick={(e) => {
+              e.preventDefault();
+              setTab('policy');
+            }}
+          >
+            Chính sách
+          </a>
+          <a
+            href="#"
             className={tab === 'employees' ? 'active' : ''}
             onClick={(e) => {
               e.preventDefault();
@@ -34,7 +45,11 @@ export function App() {
           </a>
         </nav>
       </header>
-      <main className="content">{tab === 'devices' ? <DevicesPage /> : <EmployeesPage />}</main>
+      <main className="content">
+        {tab === 'devices' && <DevicesPage />}
+        {tab === 'policy' && <PolicyPage />}
+        {tab === 'employees' && <EmployeesPage />}
+      </main>
     </div>
   );
 }

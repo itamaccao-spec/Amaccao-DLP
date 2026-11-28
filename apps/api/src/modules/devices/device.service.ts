@@ -2,6 +2,7 @@ import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { env } from '../../config/env.js';
 import { AppError } from '../../utils/app-error.js';
 import { deviceRepository } from './device.repository.js';
+import { policyService } from '../policies/policy.service.js';
 import type { EnrollDto, HeartbeatDto } from './device.schema.js';
 
 function sha256(value: string) {
@@ -48,8 +49,8 @@ export const deviceService = {
       lastUser: data.lastUser ?? null,
       agentVersion: data.agentVersion ?? null,
     });
-    // shortcut: policy/mode cố định cho tới khi làm bước 3 (chính sách + công tắc khẩn cấp).
-    return { policyVersion: 0, mode: 'block' as const, latestAgentVersion: data.agentVersion ?? null };
+    const summary = await policyService.getSummary();
+    return { ...summary, latestAgentVersion: data.agentVersion ?? null };
   },
 
   listForAdmin() {

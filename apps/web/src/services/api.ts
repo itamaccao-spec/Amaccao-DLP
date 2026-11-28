@@ -1,4 +1,11 @@
-import type { ApiResponse, CreateEmployeeInput, Employee, Device } from '@amaccao/shared';
+import type {
+  ApiResponse,
+  CreateEmployeeInput,
+  Employee,
+  Device,
+  Policy,
+  PolicyMode,
+} from '@amaccao/shared';
 
 // Nơi DUY NHẤT frontend gọi backend.
 const BASE = '/api/v1';
@@ -22,5 +29,14 @@ export const api = {
   },
   devices: {
     list: () => request<Device[]>('/devices'),
+  },
+  policies: {
+    list: () => request<Policy[]>('/policies'),
+    getMode: () => request<{ mode: PolicyMode }>('/settings/mode'),
+    setMode: (mode: PolicyMode) =>
+      request<{ mode: PolicyMode }>('/settings/mode', {
+        method: 'PUT',
+        body: JSON.stringify({ mode }),
+      }),
   },
 };

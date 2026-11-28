@@ -11,6 +11,13 @@ vi.mock('./device.repository.js', () => ({
   },
 }));
 
+// Heartbeat hỏi policyService để biết mode/version — mock để test không cần DB.
+vi.mock('../policies/policy.service.js', () => ({
+  policyService: {
+    getSummary: vi.fn().mockResolvedValue({ policyVersion: 3, mode: 'block' }),
+  },
+}));
+
 const { deviceRepository: repo } = await import('./device.repository.js');
 const { createApp } = await import('../../app.js');
 const app = createApp();

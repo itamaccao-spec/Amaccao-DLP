@@ -1,4 +1,5 @@
-import { pgTable, serial, varchar, timestamp } from 'drizzle-orm/pg-core';
+import { pgTable, serial, varchar, timestamp, jsonb } from 'drizzle-orm/pg-core';
+import type { PolicyContent } from '@amaccao/shared';
 
 // Khai báo bảng. Sửa xong chạy: npm run db:generate --workspace=apps/api
 export const employees = pgTable('employees', {
@@ -23,4 +24,20 @@ export const devices = pgTable('devices', {
   status: varchar('status', { length: 20 }).notNull().default('active'), // active | revoked
   lastSeenAt: timestamp('last_seen_at'),
   enrolledAt: timestamp('enrolled_at').defaultNow().notNull(),
+});
+
+// DLP: các phiên bản chính sách. Chỉ thêm bản mới, không sửa bản cũ. id = số phiên bản.
+export const policies = pgTable('policies', {
+  id: serial('id').primaryKey(),
+  content: jsonb('content').$type<PolicyContent>().notNull(),
+  createdBy: varchar('created_by', { length: 150 }),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+// DLP: cấu hình key/value. Dùng cho công tắc khẩn cấp (global_mode = block | log_only).
+export const settings = pgTable('settings', {
+  key: varchar('key', { length: 50 }).primaryKey(),
+  value: varchar('value', { length: 200 }).notNull(),
+  updatedBy: varchar('updated_by', { length: 150 }),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });

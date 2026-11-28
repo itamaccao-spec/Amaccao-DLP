@@ -15,6 +15,13 @@
       "when": 1795841868259,
       "tag": "0001_purple_monster_badoon",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795842787878,
+      "tag": "0002_milky_mesmero",
+      "breakpoints": true
     }
   ]
 }
